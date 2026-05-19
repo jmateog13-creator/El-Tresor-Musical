@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 9 · El Canó · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .cannon-room {
+      max-width: 800px;
+      margin: 40px auto;
+      text-align: center;
+      background: rgba(26, 15, 8, 0.7);
+      border: 3px solid var(--gold-d);
+      border-radius: 12px;
+      padding: 40px 20px;
+    }
+    .question-text {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 2.5rem;
+      color: var(--gold);
+      margin-bottom: 30px;
+      line-height: 1.2;
+    }
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .option-btn {
+      background: var(--paper);
+      color: var(--ink-black);
+      border: 3px solid var(--wood);
+      padding: 15px 20px;
+      font-family: 'IM Fell English', serif;
+      font-size: 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: bold;
+    }
+    .option-btn:hover {
+      background: var(--gold);
+      transform: translateY(-2px);
+    }
+    .progress-bar {
+      margin-top: 40px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .progress-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--gold-d);
+    }
+    .progress-dot.active {
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <h1 class="room-title">🧨 El Canó</h1>
+    <p class="room-subtitle">Demostra la teva punteria teòrica. Respon 10 preguntes seguides per encendre el canó.</p>
+
+    <div class="cannon-room" id="gameArea">
+      <div class="question-text" id="question">Carregant la pólvora...</div>
+      
+      <div class="options-grid" id="options">
+        <!-- Options generated via JS -->
+      </div>
+      
+      <div class="progress-bar" id="progress">
+        <!-- Progress dots generated via JS -->
+      </div>
+    </div>
+
+    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
+      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">BOOM! Objectiu destruït!</h2>
+      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has recollit un nou dígit entre les runes.</p>
+      <div id="digitContainer"></div>
+      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState, ITEMS } from './js/gameState.js';
+    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { Audio } from './js/audio.js';
+    import { getDigit } from './js/codeGen.js';
+
+    mountHUD({ currentRoom: 'room9' });
+
+    const QUESTIONS = [
+      {
+        q: "Quin d'aquests compassos té 3 pulsacions?",
+        opts: ["Compàs de 4/4", "Compàs de 3/4", "Compàs de 2/4"],
+        ans: 1
+      },
+      {
+        q: "Què vol dir 'Allegro' a la música?",
+        opts: ["Lent i pausat", "Molt fort", "Ràpid i animat"],
+        ans: 2
+      },
+      {
+        q: "Quantes línies té un pentagrama?",
+        opts: ["Cinc", "Quatre", "Sis"],
+        ans: 0
+      },
+      {
+        q: "Quina figura musical dura 2 pulsacions?",
+        opts: ["La Negra", "La Blanca", "La Redona"],
+        ans: 1
+      },
+      {
+        q: "Quin instrument pertany a la família del vent-fusta?",
+        opts: ["Trompeta", "Violí", "Clarinet"],
+        ans: 2
+      },
+      {
+        q: "Quina clau s'utilitza per a les notes més greus?",
+        opts: ["Clau de Fa", "Clau de Sol", "Clau de Do"],
+        ans: 0
+      },
+      {
+        q: "Què vol dir 'Piano' (p) a les dinàmiques?",
+        opts: ["Molt ràpid", "Sona fluix", "Sona fort"],
+        ans: 1
+      },
+      {
+        q: "Quantes corxeres caben en una negra?",
+        opts: ["Dues", "Quatre", "Vuit"],
+        ans: 0
+      },
+      {
+        q: "Quin d'aquests instruments és de percussió?",
+        opts: ["Timbal", "Violoncel", "Oboè"],
+        ans: 0
+      },
+      {
+        q: "Què fa un sostingut (#) a una nota?",
+        opts: ["Baixa mig to", "Puja mig to", "Sona més fort"],
+        ans: 1
+      },
+      {
+        q: "Per a què serveix un metrònom?",
+        opts: ["Afinar guitarres", "Mesurar la velocitat o tempo", "Netejar el canó"],
+        ans: 1
+      },
+      {
+        q: "Quina figura dura 4 pulsacions?",
+        opts: ["La Redona", "La Blanca", "La Negra"],
+        ans: 0
+      },
+      {
+        q: "Quin d'aquests és un instrument de vent-metall?",
+        opts: ["Flauta travessera", "Trombó", "Guitarra"],
+        ans: 1
+      },
+      {
+        q: "Si estem en un compàs de 4/4, quantes negres hi caben?",
+        opts: ["Dues", "Tres", "Quatre"],
+        ans: 2
+      },
+      {
+        q: "Què desfà l'efecte d'un sostingut o un bemoll?",
+        opts: ["El Becaire", "La Clau de Sol", "Un calderó"],
+        ans: 0
+      }
+    ];
+
+    let currentQ = 0;
+    let round = 0;
+    const MAX_ROUNDS = 10;
+    let selectedQuestions = [];
+    let solved = false;
+
+    function startSequence() {
+      round = 0;
+      // Pick MAX_ROUNDS random questions
+      selectedQuestions = [...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, MAX_ROUNDS);
+      
+      const prog = document.getElementById('progress');
+      prog.innerHTML = '';
+      for (let i = 0; i < MAX_ROUNDS; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'progress-dot';
+        prog.appendChild(dot);
+      }
+      
+      updateDots();
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = selectedQuestions[round];
+      document.getElementById('question').textContent = q.q;
+      const optsContainer = document.getElementById('options');
+      optsContainer.innerHTML = '';
+      
+      q.opts.forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = text;
+        btn.onclick = () => handleAnswer(i);
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(index) {
+      if (solved) return;
+      const q = selectedQuestions[round];
+      
+      if (index === q.ans) {
+        Audio.correct();
+        round++;
+        updateDots();
+        
+        if (round >= MAX_ROUNDS) {
+          solved = true;
+          Audio.cannonBoom();
+          feedbackBurst('BOOOM!', 'gold');
+          const digit = getDigit(8); // Room 9 -> digit 8 (0-indexed)
+          GameState.completeRoom('room9', digit, ITEMS.polvora);
+          
+          document.getElementById('gameArea').style.display = 'none';
+          setTimeout(() => {
+            document.getElementById('success').classList.remove('hidden');
+            revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 9 del cofre');
+          }, 700);
+        } else {
+          loadQuestion();
+        }
+      } else {
+        Audio.wrong();
+        freezeScreen(10);
+        flashToast('Resposta incorrecta! El canó ha fallat. Penalització!', 'error');
+        setTimeout(() => startSequence(), 800);
+      }
+    }
+
+    function updateDots() {
+      const dots = document.querySelectorAll('.progress-dot');
+      dots.forEach((dot, i) => {
+        if (i < round) dot.classList.add('active');
+        else dot.classList.remove('active');
+      });
+    }
+
+    if (!GameState.isCompleted('room9')) {
+      startSequence();
+    } else {
+      solved = true;
+      document.getElementById('gameArea').style.display = 'none';
+      document.getElementById('success').classList.remove('hidden');
+      revealDigit(document.getElementById('digitContainer'), getDigit(8), 'Dígit 9 del cofre');
+    }
+  </script>
+</body>
+</html>

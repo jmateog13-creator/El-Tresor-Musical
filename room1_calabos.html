@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 1 · El Calabós · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .sums-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .sum-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      justify-content: center;
+      background: rgba(255,255,255,0.4);
+      border: 2px dashed var(--ink-soft);
+      border-radius: 10px;
+      padding: 14px 22px;
+    }
+    .sum-row .num-label {
+      font-family: 'Bangers', sans-serif;
+      font-size: 1.6rem;
+      color: var(--pirate-red);
+      min-width: 30px;
+    }
+    .sum-row .puzzle-item {
+      width: 50px; height: 50px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--ink);
+    }
+    .sum-row .puzzle-item svg { width: 100%; height: 100%; }
+    .sum-row .puzzle-item.missing {
+      background: linear-gradient(180deg, var(--pirate-red), var(--pirate-red-d));
+      color: #fff;
+      border-radius: 8px;
+      font-family: 'Bangers', sans-serif;
+      font-size: 1.6rem;
+      font-weight: bold;
+      animation: missingPulse 1s ease-in-out infinite;
+    }
+    @keyframes missingPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .sum-row .plus-sign { font-family:'Bangers',sans-serif; font-size: 1.4rem; color: var(--ink-soft); }
+    .sum-row .equals { font-family:'Bangers',sans-serif; font-size: 1.4rem; color: var(--gold-d); margin: 0 8px; }
+    .sum-row .target { font-family:'Bangers',sans-serif; font-size: 1.8rem; color: var(--ink-black); background: var(--gold); padding: 4px 12px; border-radius: 8px; }
+    .calabos-door {
+      max-width: 540px;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <h1 class="room-title">🔒 El Calabós</h1>
+    <p class="room-subtitle">El pany de la cel·la guarda quatre xifres. Resol cada suma per a trobar el dígit que falta.</p>
+
+    <div class="parchment parchment-large calabos-door">
+      <div class="sums-list" id="sumsList"></div>
+
+      <div style="text-align:center; margin-top:18px;">
+        <div class="code-display" id="codeDisplay" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 300px; margin: 0 auto 20px;">
+          <div class="code-cell" data-i="0">_</div>
+          <div class="code-cell" data-i="1">_</div>
+          <div class="code-cell" data-i="2">_</div>
+          <div class="code-cell" data-i="3">_</div>
+          <div class="code-cell" data-i="4">_</div>
+          <div class="code-cell" data-i="5">_</div>
+          <div class="code-cell" data-i="6">_</div>
+          <div class="code-cell" data-i="7">_</div>
+        </div>
+        <div class="keypad" id="keypad" style="margin: 0 auto 12px; max-width: 250px;"></div>
+      </div>
+    </div>
+
+    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
+      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Pany obert!</h2>
+      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit la Clau de Ferro.</p>
+      <div id="digitContainer"></div>
+      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState, ITEMS } from './js/gameState.js';
+    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { Audio } from './js/audio.js';
+    import { showNarrative, NARRATIVES } from './js/narrator.js';
+    import { getDigit } from './js/codeGen.js';
+    import { FIGURES, FIG_SVG } from './js/figures.js';
+
+    mountHUD({ currentRoom: 'room1' });
+
+    // Figures vàlides per al pany (valor 1-6 senceres + 1.5 puntets = enters al final)
+    const VALID_DIGITS = [1, 2, 3, 4, 6];
+    const FIG_BY_VAL = {
+      1: { id: 'negra',     icon: FIG_SVG.negra,    name: 'Negra' },
+      2: { id: 'blanca',    icon: FIG_SVG.blanca,   name: 'Blanca' },
+      3: { id: 'blanca_p',  icon: FIG_SVG.blanca_p, name: 'Blanca puntet' },
+      4: { id: 'redonda',   icon: FIG_SVG.redonda,  name: 'Rodona' },
+      6: { id: 'redonda_p', icon: FIG_SVG.redonda_p,name: 'Rodona puntet' }
+    };
+
+    // Genera 8 sumes amb target i una figura oculta
+    function genSum() {
+      const target = 4 + Math.floor(Math.random() * 7);
+      const figs = [];
+      let sum = 0;
+      let attempts = 0;
+      while (sum < target && attempts < 30) {
+        const possible = VALID_DIGITS.filter(v => v <= target - sum);
+        if (!possible.length) break;
+        const v = possible[Math.floor(Math.random() * possible.length)];
+        figs.push(v);
+        sum += v;
+        attempts++;
+      }
+      if (sum !== target || figs.length < 2) return genSum();
+      const candidatesIdx = figs.map((v, i) => VALID_DIGITS.includes(v) ? i : -1).filter(i => i >= 0);
+      if (!candidatesIdx.length) return genSum();
+      const missingIdx = candidatesIdx[Math.floor(Math.random() * candidatesIdx.length)];
+      return { target, figs, missingIdx, answer: figs[missingIdx] };
+    }
+
+    const sums = [genSum(), genSum(), genSum(), genSum(), genSum(), genSum(), genSum(), genSum()];
+    const correctCode = sums.map(s => String(s.answer)).join('');
+    let entered = '';
+    let solved = false;
+
+    // Render sumes
+    const list = document.getElementById('sumsList');
+    sums.forEach((s, idx) => {
+      const row = document.createElement('div');
+      row.className = 'sum-row';
+      let html = `<span class="num-label">${idx + 1}</span>`;
+      s.figs.forEach((v, i) => {
+        const fig = FIG_BY_VAL[v];
+        if (i === s.missingIdx) {
+          html += `<span class="puzzle-item missing">?</span>`;
+        } else {
+          html += `<span class="puzzle-item">${fig.icon}</span>`;
+        }
+        if (i < s.figs.length - 1) html += '<span class="plus-sign">+</span>';
+      });
+      html += `<span class="equals">=</span><span class="target">${s.target}</span>`;
+      row.innerHTML = html;
+      list.appendChild(row);
+    });
+
+    // Render keypad
+    const keypad = document.getElementById('keypad');
+    [1,2,3,4,5,6,7,8,9,'C',0,'OK'].forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'keypad-key' + (k==='C'?' special':'') + (k==='OK'?' ok':'');
+      btn.textContent = k;
+      btn.addEventListener('click', () => handleKey(k));
+      keypad.appendChild(btn);
+    });
+
+    function handleKey(k) {
+      if (solved) return;
+      Audio.click();
+      if (k === 'C') { entered = ''; renderCode(); return; }
+      if (k === 'OK') { checkCode(); return; }
+      if (entered.length >= 8) return;
+      entered += String(k);
+      renderCode();
+      if (entered.length === 8) setTimeout(checkCode, 400);
+    }
+
+    function renderCode() {
+      const cells = document.querySelectorAll('.code-cell');
+      cells.forEach((c, i) => {
+        c.textContent = entered[i] || '_';
+        c.classList.remove('error');
+        if (entered[i]) c.classList.add('filled');
+      });
+    }
+
+    function checkCode() {
+      if (entered.length < 8) return;
+      if (entered === correctCode) {
+        solved = true;
+        Audio.unlock();
+        feedbackBurst('PANY OBERT!', 'gold');
+        const digit = getDigit(0);
+        GameState.completeRoom('room1', digit, ITEMS.clauFerro);
+        setTimeout(() => {
+          document.getElementById('success').classList.remove('hidden');
+          revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 1 del cofre');
+          showNarrative(NARRATIVES.room1_out);
+        }, 700);
+      } else {
+        Audio.wrong();
+        freezeScreen(10);
+        flashToast('Codi incorrecte! Penalització temporal.', 'error');
+        setTimeout(() => { entered = ''; renderCode(); }, 800);
+      }
+    }
+
+    // Intro narrative (sola la primera vegada)
+    if (!GameState.isCompleted('room1')) {
+      setTimeout(() => showNarrative(NARRATIVES.room1_in), 400);
+    } else {
+      // Si ja s'ha completat, mostrar directament el succès
+      solved = true;
+      document.getElementById('success').classList.remove('hidden');
+      revealDigit(document.getElementById('digitContainer'), getDigit(0), 'Dígit 1 del cofre');
+    }
+  </script>
+</body>
+</html>

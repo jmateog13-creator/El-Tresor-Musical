@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 6 · La Balança · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .scale-container {
+      max-width: 1000px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .scale-beam-wrapper {
+      position: relative;
+      width: 600px;
+      margin: 0 auto 120px;
+    }
+    .scale-fulcrum {
+      position: absolute;
+      bottom: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 30px solid transparent;
+      border-right: 30px solid transparent;
+      border-bottom: 60px solid var(--gold-d);
+    }
+    .scale-beam {
+      width: 100%;
+      height: 8px;
+      background: var(--gold);
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center center;
+    }
+    .scale-plate {
+      position: absolute;
+      top: 0;
+      width: 160px;
+      height: 25px;
+      background: #4a382c;
+      border: 2px solid var(--gold-d);
+      border-radius: 5px 5px 50% 50%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 25px;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .scale-plate.left {
+      left: -80px;
+      transform-origin: top center;
+    }
+    .scale-plate.right {
+      right: -80px;
+      transform-origin: top center;
+    }
+    .plate-items {
+      display: flex;
+      flex-wrap: wrap-reverse;
+      justify-content: center;
+      width: 100%;
+      gap: -5px;
+      transform: translateY(-5px);
+    }
+    .plate-item {
+      width: 40px;
+      height: 40px;
+      color: var(--parchment);
+    }
+    .plate-item svg { width: 100%; height: 100%; }
+    
+    .figures-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      background: rgba(26, 15, 8, 0.6);
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 50px;
+    }
+    .pool-item {
+      width: 70px;
+      height: 70px;
+      color: var(--ink-black);
+      background: var(--parchment);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+      transition: transform 0.2s;
+    }
+    .pool-item:hover {
+      transform: scale(1.1) translateY(-2px);
+    }
+    .pool-item svg { width: 80%; height: 80%; }
+    
+    .controls {
+      margin-top: 30px;
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+    .round-indicator {
+      font-family: 'Bangers', sans-serif;
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <h1 class="room-title">⚖️ La Balança</h1>
+    <p class="room-subtitle">Equilibra la balança posant figures a la dreta fins que sumin el mateix que l'esquerra.</p>
+
+    <div class="scale-container">
+      <div class="round-indicator">Ronda <span id="roundDisplay">1</span> / 7</div>
+
+      <div class="scale-beam-wrapper">
+        <div class="scale-beam" id="beam">
+          <div class="scale-plate left" id="plateLeft">
+            <div class="plate-items" id="itemsLeft"></div>
+          </div>
+          <div class="scale-plate right" id="plateRight">
+            <div class="plate-items" id="itemsRight"></div>
+          </div>
+        </div>
+        <div class="scale-fulcrum"></div>
+      </div>
+
+      <div class="figures-pool" id="pool">
+        <!-- Figures generades via JS -->
+      </div>
+
+      <div class="controls">
+        <button class="btn-pirate ghost" id="clearBtn">Buidar Plat</button>
+        <button class="btn-pirate big" id="checkBtn">Comprovar Balança</button>
+      </div>
+    </div>
+
+    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
+      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Equilibri Perfecte!</h2>
+      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit la Pesa d'Argent.</p>
+      <div id="digitContainer"></div>
+      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState, ITEMS } from './js/gameState.js';
+    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { Audio } from './js/audio.js';
+    import { showNarrative, NARRATIVES } from './js/narrator.js';
+    import { getDigit } from './js/codeGen.js';
+    import { FIGURES, generateBar } from './js/figures.js';
+
+    mountHUD({ currentRoom: 'room6' });
+
+    let currentRound = 1;
+    const MAX_ROUNDS = 7;
+    let solved = false;
+    
+    let targetSum = 0;
+    let currentSum = 0;
+    let rightItems = [];
+    let leftItems = [];
+
+    // figures disponibles per l'usuari
+    const poolIds = ['redonda', 'blanca_p', 'blanca', 'negra_p', 'negra', 'corchea'];
+
+    function initRound() {
+      if (solved) return;
+      document.getElementById('roundDisplay').textContent = currentRound;
+      
+      // Clear right
+      rightItems = [];
+      currentSum = 0;
+      document.getElementById('itemsRight').innerHTML = '';
+      
+      // Gen left
+      targetSum = 2 + Math.floor(Math.random() * 4); // 2, 3, 4, 5
+      const bar = generateBar(targetSum, FIGURES.filter(f => ['blanca','negra','corchea','redonda'].includes(f.id)));
+      // bar.parts has objects. but some are marked missing, let's just use regular parts
+      // generateBar might mark one missing. I'll just generate parts manually
+      
+      let sum = 0;
+      let leftParts = [];
+      const cands = poolIds.map(id => FIGURES.find(f => f.id === id));
+      
+      while (sum < targetSum) {
+        let p = cands.filter(f => f.value <= targetSum - sum);
+        if(!p.length) break;
+        let pick = p[Math.floor(Math.random() * p.length)];
+        leftParts.push(pick);
+        sum += pick.value;
+      }
+      
+      targetSum = sum; // exact
+      leftItems = leftParts;
+      
+      const leftContainer = document.getElementById('itemsLeft');
+      leftContainer.innerHTML = '';
+      leftParts.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'plate-item';
+        d.innerHTML = p.icon;
+        leftContainer.appendChild(d);
+      });
+      
+      updateScale();
+    }
+
+    function updateScale() {
+      const beam = document.getElementById('beam');
+      const plateL = document.getElementById('plateLeft');
+      const plateR = document.getElementById('plateRight');
+      
+      // Difference
+      const diff = currentSum - targetSum;
+      // MAX rotation = 20 deg
+      let angle = Math.max(-20, Math.min(20, diff * 10));
+      
+      beam.style.transform = `rotate(${angle}deg)`;
+      plateL.style.transform = `rotate(${-angle}deg)`;
+      plateR.style.transform = `rotate(${-angle}deg)`;
+    }
+
+    function initPool() {
+      const pool = document.getElementById('pool');
+      poolIds.forEach(id => {
+        const fig = FIGURES.find(f => f.id === id);
+        if(!fig) return;
+        const btn = document.createElement('div');
+        btn.className = 'pool-item';
+        btn.innerHTML = fig.icon;
+        btn.title = fig.name;
+        
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          Audio.click();
+          rightItems.push(fig);
+          currentSum += fig.value;
+          
+          const d = document.createElement('div');
+          d.className = 'plate-item';
+          d.innerHTML = fig.icon;
+          document.getElementById('itemsRight').appendChild(d);
+          
+          updateScale();
+        });
+        pool.appendChild(btn);
+      });
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (solved) return;
+      Audio.click();
+      rightItems = [];
+      currentSum = 0;
+      document.getElementById('itemsRight').innerHTML = '';
+      updateScale();
+    });
+
+    document.getElementById('checkBtn').addEventListener('click', () => {
+      if (solved) return;
+      
+      const leftIds = leftItems.map(i => i.id).sort().join(',');
+      const rightIds = rightItems.map(i => i.id).sort().join(',');
+
+      if (currentSum === targetSum) {
+        if (leftIds === rightIds) {
+          Audio.wrong();
+          flashToast('No pots copiar exactament les figures!', 'error');
+          setTimeout(() => {
+            rightItems = [];
+            currentSum = 0;
+            document.getElementById('itemsRight').innerHTML = '';
+            updateScale();
+          }, 800);
+          return;
+        }
+
+        Audio.click();
+        if (currentRound < MAX_ROUNDS) {
+          flashToast(`Ronda ${currentRound} superada!`, 'gold');
+          currentRound++;
+          setTimeout(initRound, 1000);
+        } else {
+          winGame();
+        }
+      } else {
+        Audio.wrong();
+        freezeScreen(10);
+        flashToast('Balança desequilibrada! Penalització!', 'error');
+        setTimeout(() => {
+          rightItems = [];
+          currentSum = 0;
+          document.getElementById('itemsRight').innerHTML = '';
+          updateScale();
+        }, 800);
+      }
+    });
+
+    function winGame() {
+      solved = true;
+      Audio.unlock();
+      feedbackBurst('EQUILIBRI ASSOLIT!', 'gold');
+      const digit = getDigit(5);
+      GameState.completeRoom('room6', digit, ITEMS.pesa);
+      
+      document.querySelector('.controls').classList.add('hidden');
+      document.getElementById('pool').classList.add('hidden');
+      
+      setTimeout(() => {
+        document.getElementById('success').classList.remove('hidden');
+        revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 6 del cofre');
+        showNarrative(NARRATIVES.room6_out);
+      }, 700);
+    }
+
+    if (!GameState.isCompleted('room6')) {
+      initPool();
+      initRound();
+      setTimeout(() => showNarrative(NARRATIVES.room6_in), 400);
+    } else {
+      solved = true;
+      document.querySelector('.controls').classList.add('hidden');
+      document.getElementById('pool').classList.add('hidden');
+      document.getElementById('success').classList.remove('hidden');
+      revealDigit(document.getElementById('digitContainer'), getDigit(5), 'Dígit 6 del cofre');
+    }
+  </script>
+</body>
+</html>

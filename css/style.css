@@ -1,0 +1,655 @@
+/* ============================================================================
+   EL TRESOR MUSICAL — style.css
+   Tema: Pergamino + One Piece (paper viejo + accents pirata vius + outlines comic)
+   ============================================================================ */
+
+:root {
+  --paper:        #F4E4BC;
+  --paper-dark:   #E8D29A;
+  --paper-edge:   #C9A974;
+  --ink:          #3D2817;
+  --ink-soft:     #6B4A30;
+  --pirate-red:   #C8102E;
+  --pirate-red-d: #8E0A1F;
+  --gold:         #D4AF37;
+  --gold-d:       #A07F1F;
+  --navy:         #1B3A4B;
+  --navy-d:       #0E2330;
+  --ink-black:    #1A0F08;
+  --shadow:       rgba(26, 15, 8, 0.35);
+  --shadow-soft:  rgba(26, 15, 8, 0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  font-family: 'IM Fell English', 'Georgia', serif;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(212, 175, 55, 0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 30%, rgba(200, 16, 46, 0.10) 0%, transparent 55%),
+    repeating-linear-gradient(45deg, transparent 0 40px, rgba(61, 40, 23, 0.025) 40px 41px),
+    linear-gradient(135deg, #F4E4BC 0%, #E8D29A 50%, #D8BC7A 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  font-size: 1.2rem;
+}
+
+/* Pergamino texture overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 30% 70%, rgba(61, 40, 23, 0.06) 0%, transparent 35%),
+    radial-gradient(circle at 70% 20%, rgba(61, 40, 23, 0.04) 0%, transparent 30%),
+    radial-gradient(circle at 50% 90%, rgba(61, 40, 23, 0.05) 0%, transparent 40%);
+}
+
+h1, h2, h3, .display {
+  font-family: 'UnifrakturMaguntia', 'Georgia', serif;
+  font-weight: normal;
+  letter-spacing: 0.5px;
+  color: var(--ink-black);
+  text-shadow: 2px 2px 0 rgba(212, 175, 55, 0.45);
+}
+
+button { font-family: inherit; border: 0; background: none; color: inherit; cursor: pointer; }
+a { color: var(--pirate-red); text-decoration: none; font-weight: bold; }
+a:hover { color: var(--pirate-red-d); }
+
+/* ─── Botó pirata principal ──────────────────────────────────────────────── */
+.btn-pirate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 42px;
+  background: linear-gradient(180deg, var(--pirate-red) 0%, var(--pirate-red-d) 100%);
+  color: #FFF8E0;
+  font-family: 'Bangers', 'Impact', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 1.5px;
+  border: 3px solid var(--ink-black);
+  border-radius: 8px;
+  text-transform: uppercase;
+  box-shadow:
+    0 5px 0 var(--ink-black),
+    0 8px 16px var(--shadow);
+  transition: transform 0.12s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s ease;
+  cursor: pointer;
+  min-height: 56px;
+  text-decoration: none;
+}
+.btn-pirate:hover  { transform: translateY(-2px); }
+.btn-pirate:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink-black), 0 3px 6px var(--shadow); }
+
+.btn-pirate.gold {
+  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-d) 100%);
+  color: var(--ink-black);
+}
+.btn-pirate.navy {
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy-d) 100%);
+  color: var(--gold);
+}
+.btn-pirate.ghost {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn-pirate.big { padding: 26px 60px; font-size: 2rem; min-height: 86px; }
+.btn-pirate.small { padding: 12px 26px; font-size: 1.1rem; min-height: 48px; }
+
+/* ─── HUD (rellotge + inventari + lloro + mapa) ───────────────────────────── */
+.hud-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 90px;
+  background: linear-gradient(180deg, rgba(61, 40, 23, 0.95) 0%, rgba(26, 15, 8, 0.95) 100%);
+  color: var(--paper);
+  border-bottom: 4px solid var(--gold);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.hud-bar .timer {
+  font-family: 'Bangers', sans-serif;
+  font-size: 2.6rem;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-shadow: 0 0 10px var(--gold-d), 0 3px 0 var(--ink-black);
+  min-width: 160px;
+  display: flex; align-items: center; gap: 12px;
+}
+.hud-bar .timer .icon { font-size: 1.8rem; }
+.hud-bar .timer.warning { color: #FF8A00; animation: pulseWarn 1s ease-in-out infinite; }
+.hud-bar .timer.critical { color: var(--pirate-red); animation: pulseCrit 0.6s ease-in-out infinite; }
+@keyframes pulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+@keyframes pulseCrit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+.hud-bar .room-map {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.room-map-pin {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bangers', sans-serif;
+  font-size: 0.85rem;
+  color: var(--paper);
+  position: relative;
+}
+.room-map-pin.completed {
+  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-d) 100%);
+  border-color: #FFF8C0;
+  color: var(--ink-black);
+  box-shadow: 0 0 12px var(--gold), inset 0 0 8px rgba(255,255,255,0.4);
+}
+.room-map-pin.current {
+  background: linear-gradient(180deg, var(--pirate-red) 0%, var(--pirate-red-d) 100%);
+  border-color: #FFC0C0;
+  color: #fff;
+  animation: pinPulse 1.4s ease-in-out infinite;
+}
+@keyframes pinPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,16,46,0.6); } 50% { box-shadow: 0 0 0 12px rgba(200,16,46,0); } }
+
+.hud-bar .hud-right { display: flex; gap: 14px; align-items: center; }
+
+.hud-bar .parrot-btn {
+  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-d) 100%);
+  color: var(--ink-black);
+  border: 3px solid var(--ink-black);
+  border-radius: 50%;
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink-black);
+  transition: transform 0.15s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+}
+.hud-bar .parrot-btn:hover { transform: scale(1.05); }
+.hud-bar .parrot-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink-black); }
+.hud-bar .parrot-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.parrot-btn .uses-left {
+  position: absolute;
+  top: -8px; right: -8px;
+  background: var(--pirate-red);
+  color: #fff;
+  border-radius: 50%;
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bangers', sans-serif;
+  font-size: 0.8rem;
+  border: 2px solid #fff;
+}
+
+/* ─── Inventari (bottom) ─────────────────────────────────────────────────── */
+.inventory-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(0deg, rgba(61, 40, 23, 0.95) 0%, rgba(26, 15, 8, 0.95) 100%);
+  border-top: 4px solid var(--gold);
+  padding: 10px 28px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+}
+
+.inv-slot {
+  width: 64px; height: 64px;
+  background: rgba(255,255,255,0.06);
+  border: 3px solid rgba(212, 175, 55, 0.3);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  color: var(--paper);
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(.34,1.56,.64,1);
+}
+.inv-slot.filled {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(200, 16, 46, 0.15));
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.4), inset 0 0 8px rgba(255,255,255,0.1);
+}
+.inv-slot.filled:hover { transform: translateY(-4px) scale(1.06); }
+.inv-slot .item-emoji { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+
+/* ─── Pergamino card (per modals i contingut) ───────────────────────────── */
+.parchment {
+  background:
+    radial-gradient(ellipse at top, rgba(0,0,0,0) 60%, rgba(61, 40, 23, 0.18) 100%),
+    radial-gradient(ellipse at bottom, rgba(0,0,0,0) 60%, rgba(61, 40, 23, 0.20) 100%),
+    linear-gradient(135deg, #FAEDC9 0%, #F0DAA5 100%);
+  border: 4px solid var(--paper-edge);
+  border-radius: 6px;
+  padding: 32px 40px;
+  position: relative;
+  box-shadow:
+    0 0 0 1px var(--ink) inset,
+    4px 4px 0 rgba(61, 40, 23, 0.2),
+    0 10px 40px var(--shadow);
+}
+.parchment::before, .parchment::after {
+  content: "";
+  position: absolute;
+  width: 24px; height: 24px;
+  background: var(--gold);
+  border: 3px solid var(--ink-black);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+.parchment::before { top: -12px; left: -12px; }
+.parchment::after  { bottom: -12px; right: -12px; }
+
+.parchment-large {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* ─── Skull i ornaments ─────────────────────────────────────────────────── */
+.skull-ornament {
+  position: absolute;
+  width: 100px; height: 100px;
+  pointer-events: none;
+  opacity: 0.85;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+/* ─── Narrador (Capità Davy Calavera) ────────────────────────────────────── */
+.narrator-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 15, 8, 0.78);
+  z-index: 5000;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 100px;
+  backdrop-filter: blur(4px);
+}
+.narrator-overlay.active { display: flex; animation: narrIn 0.3s ease-out; }
+@keyframes narrIn { from { opacity: 0; } to { opacity: 1; } }
+
+.narrator-box {
+  background: linear-gradient(135deg, #1B0F08, #3D2817);
+  color: var(--paper);
+  border: 4px solid var(--gold);
+  border-radius: 16px;
+  padding: 28px 36px;
+  max-width: 900px;
+  width: 90%;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(212, 175, 55, 0.25);
+}
+
+.narrator-avatar {
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+}
+
+.narrator-content {
+  flex: 1;
+}
+.narrator-name {
+  font-family: 'UnifrakturMaguntia', serif;
+  font-size: 1.6rem;
+  color: var(--gold);
+  margin-bottom: 8px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+.narrator-text {
+  font-family: 'IM Fell English', serif;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  min-height: 80px;
+  color: #F8EDC9;
+}
+.narrator-continue {
+  font-family: 'Bangers', sans-serif;
+  font-size: 0.95rem;
+  color: var(--gold);
+  margin-top: 12px;
+  text-align: right;
+  opacity: 0.75;
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* ─── Pista del Lloro (modal) ─────────────────────────────────────────────── */
+.hint-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 5500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.hint-overlay.active { display: flex; animation: narrIn 0.3s ease-out; }
+.hint-card {
+  background: linear-gradient(135deg, #FAEDC9, #E8D29A);
+  border: 4px solid var(--gold);
+  border-radius: 14px;
+  padding: 30px 40px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+}
+.hint-card h3 { font-family: 'UnifrakturMaguntia'; font-size: 2rem; color: var(--pirate-red); margin-bottom: 16px; }
+.hint-card .parrot-icon { font-size: 4rem; margin-bottom: 8px; }
+.hint-card .hint-text { font-size: 1.2rem; line-height: 1.5; color: var(--ink); margin-bottom: 20px; }
+
+/* ─── Generic Modal ──────────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 15, 8, 0.78);
+  z-index: 4500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.active { display: flex; animation: narrIn 0.3s ease-out; }
+
+/* ─── Sala layout ─────────────────────────────────────────────────────────── */
+.room-container {
+  max-width: 1200px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 110px 30px 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.room-title {
+  font-family: 'UnifrakturMaguntia';
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  color: var(--ink-black);
+  text-align: center;
+  margin-bottom: 8px;
+  text-shadow: 3px 3px 0 var(--gold);
+}
+.room-subtitle {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* ─── Click-zona interactiva ─────────────────────────────────────────────── */
+.click-zone {
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.2s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+}
+.click-zone:hover {
+  filter: drop-shadow(0 0 12px var(--gold)) brightness(1.05);
+  transform: scale(1.03);
+}
+
+/* ─── Puzzle item generic ─────────────────────────────────────────────────── */
+.figure-icon {
+  width: 60px; height: 60px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink);
+}
+.figure-icon svg { width: 100%; height: 100%; }
+
+/* ─── Feedback (correct / wrong) ─────────────────────────────────────────── */
+.feedback-burst {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 9000;
+  background: linear-gradient(135deg, var(--gold), var(--pirate-red));
+  color: #fff;
+  padding: 22px 60px;
+  border-radius: 80px;
+  font-family: 'Bangers', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: 3px;
+  border: 5px solid var(--ink-black);
+  pointer-events: none;
+  text-shadow: 2px 2px 0 var(--ink-black);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.feedback-burst.show { animation: burstPop 1.4s cubic-bezier(.34,1.56,.64,1) forwards; }
+@keyframes burstPop {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(-15deg); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.15) rotate(2deg); opacity: 1; }
+  60% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+}
+
+/* ─── Digit reveal (cada sala revela 1 dígit) ────────────────────────────── */
+.digit-reveal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 22px;
+  background: linear-gradient(180deg, var(--ink-black), #2A1A0E);
+  border: 4px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px 30px;
+  color: var(--paper);
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.45);
+  animation: digitGlow 2s ease-in-out infinite;
+}
+@keyframes digitGlow { 0%, 100% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.45); } 50% { box-shadow: 0 0 50px rgba(212, 175, 55, 0.85); } }
+.digit-reveal .label {
+  font-family: 'IM Fell English', serif;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.digit-reveal .digit {
+  font-family: 'Bangers', sans-serif;
+  font-size: 5rem;
+  color: var(--gold);
+  text-shadow: 0 0 14px var(--gold);
+  line-height: 1;
+}
+
+/* ─── Pany numèric (keypad) ───────────────────────────────────────────────── */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 70px);
+  gap: 10px;
+  justify-content: center;
+}
+.keypad-key {
+  width: 70px; height: 70px;
+  background: linear-gradient(180deg, #5A3A20 0%, #3D2817 100%);
+  color: var(--gold);
+  border: 3px solid var(--ink-black);
+  border-radius: 12px;
+  font-family: 'Bangers', sans-serif;
+  font-size: 2rem;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink-black);
+  transition: transform 0.1s cubic-bezier(.34,1.56,.64,1);
+}
+.keypad-key:hover { transform: translateY(-2px); }
+.keypad-key:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink-black); }
+.keypad-key.special { background: linear-gradient(180deg, var(--pirate-red) 0%, var(--pirate-red-d) 100%); color: #fff; font-size: 1.5rem; }
+.keypad-key.ok      { background: linear-gradient(180deg, #3CC76E 0%, #2A9E55 100%); color: #fff; font-size: 1.4rem; }
+
+.code-display {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.code-cell {
+  width: 60px; height: 80px;
+  background: linear-gradient(180deg, var(--ink-black), #2A1A0E);
+  color: var(--gold);
+  border: 3px solid var(--gold);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bangers', sans-serif;
+  font-size: 2.6rem;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+}
+.code-cell.filled { animation: cellFill 0.4s cubic-bezier(.34,1.56,.64,1); }
+.code-cell.error { animation: cellShake 0.4s; border-color: var(--pirate-red); }
+@keyframes cellFill { 0% { transform: scale(0.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes cellShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+/* ─── Item inventari modal descriu ───────────────────────────────────────── */
+.item-detail-card {
+  background: linear-gradient(135deg, #FAEDC9, #E8D29A);
+  border: 4px solid var(--gold);
+  border-radius: 14px;
+  padding: 30px;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+}
+.item-detail-card .emoji { font-size: 5rem; margin-bottom: 12px; }
+.item-detail-card h3 { font-family: 'UnifrakturMaguntia'; font-size: 1.8rem; color: var(--pirate-red); margin-bottom: 10px; }
+.item-detail-card p { color: var(--ink); font-size: 1.05rem; line-height: 1.5; }
+
+/* ─── Pantalla landing / victoria / cofre ─────────────────────────────────── */
+.title-mega {
+  font-family: 'UnifrakturMaguntia', serif;
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  line-height: 0.95;
+  color: var(--ink-black);
+  text-align: center;
+  text-shadow:
+    4px 4px 0 var(--gold),
+    6px 6px 0 rgba(0,0,0,0.25);
+  margin-bottom: 12px;
+  animation: titleSway 5s ease-in-out infinite;
+}
+@keyframes titleSway {
+  0%, 100% { transform: rotate(-1deg); }
+  50%      { transform: rotate(1deg); }
+}
+
+.tagline {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+  color: var(--ink-soft);
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.jolly-roger {
+  width: 180px; height: 180px;
+  margin: 0 auto 20px;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+  animation: rogerFloat 3.5s ease-in-out infinite;
+}
+@keyframes rogerFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* ─── Banner del Capità (intro screen narrator persistent) ─────────────────── */
+.captain-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+  text-align: center;
+}
+.captain-intro svg { width: 140px; }
+
+/* ─── Loading dots (entre sales) ─────────────────────────────────────────── */
+.loading-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.loading-dots span {
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: dotBlink 1s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dotBlink { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+
+/* ─── Game Over screen ──────────────────────────────────────────────────── */
+.game-over-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(200, 16, 46, 0.85) 0%, rgba(26, 15, 8, 0.95) 100%);
+  z-index: 9500;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+.game-over-overlay.active { display: flex; animation: narrIn 0.5s ease-out; }
+.game-over-overlay h1 {
+  font-family: 'UnifrakturMaguntia';
+  font-size: clamp(3rem, 8vw, 6rem);
+  color: #FFEEEE;
+  text-shadow: 0 0 30px var(--pirate-red), 4px 4px 0 var(--ink-black);
+}
+
+/* ─── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hud-bar { flex-wrap: wrap; height: auto; padding: 8px 14px; gap: 8px; }
+  .hud-bar .timer { font-size: 2rem; min-width: 0; }
+  .hud-bar .room-map { gap: 4px; }
+  .room-map-pin { width: 24px; height: 24px; font-size: 0.7rem; }
+  .inv-slot { width: 48px; height: 48px; font-size: 1.5rem; }
+  .narrator-box { flex-direction: column; padding: 18px; }
+  .narrator-avatar { width: 90px; height: 90px; }
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .rotate-warning { display: flex !important; }
+  .room-container { display: none !important; }
+}
+
+.rotate-warning {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--paper);
+  z-index: 99999;
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+  text-align: center;
+  gap: 20px;
+}
+.rotate-warning h2 { font-family: 'UnifrakturMaguntia'; font-size: 2rem; }
+
+.hidden { display: none !important; }

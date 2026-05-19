@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Tresor Musical · Escape Room</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .landing-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 30px;
+      position: relative;
+    }
+    .landing-card {
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+    }
+    .pirate-flag {
+      font-size: 0.95rem;
+      letter-spacing: 4px;
+      color: var(--pirate-red);
+      font-family: 'Bangers';
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .machine-id-pill {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(26, 15, 8, 0.8);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: 'IM Fell English', serif;
+      font-size: 0.8rem;
+      border: 1px solid var(--gold);
+      max-width: 280px;
+      word-break: break-all;
+      z-index: 99;
+    }
+    .machine-id-pill button {
+      background: none; border: 0; color: var(--pirate-red); cursor: pointer; margin-left: 8px; font-weight: bold;
+    }
+    .btn-row {
+      display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 30px;
+    }
+    .skull-decor {
+      position: absolute;
+      width: 120px; height: 120px;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+    .skull-decor.tl { top: 30px; left: 30px; transform: rotate(-15deg); }
+    .skull-decor.br { bottom: 100px; right: 30px; transform: rotate(15deg); }
+    .name-input {
+      background: rgba(26, 15, 8, 0.8);
+      border: 3px solid var(--gold-d);
+      color: var(--gold);
+      font-family: 'Bangers', sans-serif;
+      font-size: 1.8rem;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+      margin: 10px auto 0 auto;
+      display: block;
+      transition: all 0.2s;
+    }
+    .name-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+    }
+    .name-input::placeholder {
+      color: rgba(212, 175, 55, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skulls decoratius -->
+  <svg class="skull-decor tl" viewBox="0 0 100 100">
+    <circle cx="50" cy="45" r="32" fill="#3D2817"/>
+    <ellipse cx="50" cy="58" rx="26" ry="22" fill="#3D2817"/>
+    <ellipse cx="40" cy="42" rx="6" ry="8" fill="#F4E4BC"/>
+    <ellipse cx="60" cy="42" rx="6" ry="8" fill="#F4E4BC"/>
+    <path d="M20 90 L80 80" stroke="#3D2817" stroke-width="6" stroke-linecap="round"/>
+    <path d="M20 80 L80 90" stroke="#3D2817" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <svg class="skull-decor br" viewBox="0 0 100 100">
+    <circle cx="50" cy="45" r="32" fill="#3D2817"/>
+    <ellipse cx="50" cy="58" rx="26" ry="22" fill="#3D2817"/>
+    <ellipse cx="40" cy="42" rx="6" ry="8" fill="#F4E4BC"/>
+    <ellipse cx="60" cy="42" rx="6" ry="8" fill="#F4E4BC"/>
+    <path d="M20 90 L80 80" stroke="#3D2817" stroke-width="6" stroke-linecap="round"/>
+    <path d="M20 80 L80 90" stroke="#3D2817" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+
+  <div class="landing-wrap">
+    <div class="landing-card">
+      <p class="pirate-flag">⚓ Aulatech Adventures ⚓</p>
+      <h1 class="title-mega">El Tresor Musical</h1>
+      <p class="tagline">"El galió enfonsat del Capità Davy Calavera espera... només els qui parlen el llenguatge del ritme escaparan amb el tresor."</p>
+
+      <svg class="jolly-roger" viewBox="0 0 200 200">
+        <circle cx="100" cy="90" r="60" fill="#1A0F08"/>
+        <ellipse cx="100" cy="110" rx="50" ry="44" fill="#1A0F08"/>
+        <ellipse cx="80" cy="86" rx="14" ry="18" fill="#F4E4BC"/>
+        <ellipse cx="120" cy="86" rx="14" ry="18" fill="#F4E4BC"/>
+        <circle cx="80" cy="86" r="4" fill="#C8102E"/>
+        <path d="M115 75 Q138 80 138 100 Q138 115 120 110 Z" fill="#1A0F08"/>
+        <rect x="86" y="125" width="28" height="12" fill="#F4E4BC" rx="2"/>
+        <line x1="92" y1="125" x2="92" y2="137" stroke="#1A0F08" stroke-width="2"/>
+        <line x1="100" y1="125" x2="100" y2="137" stroke="#1A0F08" stroke-width="2"/>
+        <line x1="108" y1="125" x2="108" y2="137" stroke="#1A0F08" stroke-width="2"/>
+        <rect x="100" y="125" width="6" height="12" fill="#D4AF37"/>
+        <!-- crossbones -->
+        <path d="M30 160 L80 130 M170 160 L120 130" stroke="#1A0F08" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="30" cy="160" r="10" fill="#1A0F08"/>
+        <circle cx="170" cy="160" r="10" fill="#1A0F08"/>
+        <circle cx="80" cy="130" r="8" fill="#1A0F08"/>
+        <circle cx="120" cy="130" r="8" fill="#1A0F08"/>
+      </svg>
+
+      <input type="text" id="playerName" class="name-input" placeholder="Nom del Capità o de l'Equip" autocomplete="off" maxlength="30">
+      
+      <div class="btn-row">
+        <button class="btn-pirate big" id="startBtn">⚓ Salpar a l'aventura</button>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <a class="btn-pirate ghost small" href="teoria.html">📜 Llibre de Bord (teoria)</a>
+        <button class="btn-pirate ghost small" id="continueBtn">⛵ Continuar partida</button>
+        <button class="btn-pirate ghost small" id="resetBtn">💀 Esborrar progressió</button>
+      </div>
+
+      <p style="margin-top:30px;color:var(--ink-soft);font-style:italic;font-size:0.95rem;max-width:600px;margin-left:auto;margin-right:auto;">
+        Deu sales. Deu dígits. Cinquanta minuts. Cada equip té el seu propi codi del cofre — el teu vaixell, el teu enigma.
+      </p>
+    </div>
+  </div>
+
+  <!-- Machine ID indicator (para professors) -->
+  <div class="machine-id-pill" id="machinePill">
+    <span id="machineId">…</span>
+    <button id="machineReset" title="Generar nou codi (només professors)">↻</button>
+  </div>
+
+  <script type="module">
+    import { GameState } from './js/gameState.js';
+    import { Audio }     from './js/audio.js';
+    import { showNarrative, NARRATIVES } from './js/narrator.js';
+    import { getMachineId, getTresorCode, resetMachineId } from './js/codeGen.js';
+
+    // Machine ID display
+    const id = getMachineId();
+    document.getElementById('machineId').textContent = 'Equip: ' + id;
+
+    document.getElementById('machineReset').addEventListener('click', () => {
+      if (confirm('Generar un nou codi del cofre per a aquest equip? (Només per professors)')) {
+        resetMachineId();
+        location.reload();
+      }
+    });
+
+    // Comenzar partida nova
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const nameInput = document.getElementById('playerName').value.trim();
+      if (!nameInput) {
+        document.getElementById('playerName').style.borderColor = 'var(--pirate-red)';
+        setTimeout(() => document.getElementById('playerName').style.borderColor = 'var(--gold-d)', 1000);
+        return;
+      }
+      
+      Audio.click();
+      GameState.reset();
+      GameState.start(nameInput);
+      showNarrative(NARRATIVES.intro, () => {
+        location.href = 'mapa.html';
+      });
+    });
+
+    // Continuar partida en curs
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      Audio.click();
+      const s = JSON.parse(sessionStorage.getItem('tresor_musical_state_v1') || 'null');
+      if (!s || !s.startedAt) {
+        alert('No hi ha cap partida en curs en aquesta pestanya.');
+        return;
+      }
+      location.href = 'mapa.html';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Esborrar TOTA la progressió i començar de nou?')) {
+        sessionStorage.clear();
+        location.reload();
+      }
+    });
+  </script>
+</body>
+</html>

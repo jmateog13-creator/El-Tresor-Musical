@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa del Galió · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .map-container {
+      max-width: 900px;
+      margin: 20px auto;
+      text-align: center;
+    }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      margin-top: 40px;
+    }
+    .room-card {
+      background: rgba(26, 15, 8, 0.7);
+      border: 3px solid var(--ink-soft);
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      text-decoration: none;
+      display: block;
+      color: var(--paper);
+    }
+    .room-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 0 15px rgba(212, 175, 55, 0.2);
+    }
+    .room-card.completed {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(26, 15, 8, 0.9), rgba(212, 175, 55, 0.15));
+    }
+    .room-card.completed::after {
+      content: attr(data-digit);
+      position: absolute;
+      top: -15px; right: -15px;
+      background: var(--gold);
+      color: var(--ink-black);
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bangers', sans-serif;
+      font-size: 2rem;
+      border: 3px solid var(--ink-black);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    }
+    .room-card h3 {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .room-card p {
+      font-family: 'IM Fell English', serif;
+      font-size: 1.1rem;
+      color: #ccc;
+    }
+    .chest-access {
+      margin-top: 50px;
+      animation: pulseGlow 2s infinite alternate;
+      grid-column: 1 / -1;
+    }
+    @keyframes pulseGlow {
+      from { filter: drop-shadow(0 0 10px var(--gold)); }
+      to { filter: drop-shadow(0 0 30px #fff); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <h1 class="room-title" style="font-size: 4rem;">🗺️ Mapa del Galió</h1>
+    <p class="room-subtitle" style="font-size: 1.6rem;">Navega pel vaixell del Capità Davy. Completa les 10 sales per reunir els dígits del cofre.</p>
+
+    <div class="map-container">
+      <div class="map-grid" id="mapGrid">
+        <a href="room1_calabos.html" class="room-card" id="card-room1">
+          <h3>1. El Calabós</h3>
+          <p>Un pany de xifres rítmiques.</p>
+        </a>
+        <a href="room2_coberta.html" class="room-card" id="card-room2">
+          <h3>2. La Coberta</h3>
+          <p>Classificació de fusta i metall.</p>
+        </a>
+        <a href="room3_maki.html" class="room-card" id="card-room3">
+          <h3>3. Els Tresors</h3>
+          <p>Identificació de notes al vol.</p>
+        </a>
+        <a href="room4_bodega.html" class="room-card" id="card-room4">
+          <h3>4. La Bodega</h3>
+          <p>Ordena les vàlvules inundades.</p>
+        </a>
+        <a href="room5_calder.html" class="room-card" id="card-room5">
+          <h3>5. El Calder</h3>
+          <p>Alquímia amb grans compositors.</p>
+        </a>
+        <a href="room6_balanca.html" class="room-card" id="card-room6">
+          <h3>6. La Balança</h3>
+          <p>Equilibra el pes del ritme.</p>
+        </a>
+        <a href="room7_rosa.html" class="room-card" id="card-room7">
+          <h3>7. Rosa dels Sons</h3>
+          <p>Afinació de cordes i intervals.</p>
+        </a>
+        <a href="room8_ancora.html" class="room-card" id="card-room8">
+          <h3>8. L'Àncora</h3>
+          <p>Ordena les dinàmiques.</p>
+        </a>
+        <a href="room9_cano.html" class="room-card" id="card-room9">
+          <h3>9. El Canó</h3>
+          <p>La teoria del foc.</p>
+        </a>
+        <a href="room10_bruixola.html" class="room-card" id="card-room10">
+          <h3>10. La Brúixola</h3>
+          <p>Memory de símbols musicals.</p>
+        </a>
+        <div class="chest-access hidden" id="chestAccess">
+          <a href="cofre.html" class="btn-pirate big gold">🏴‍☠️ Anar al Cofre Final 🏴‍☠️</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState } from './js/gameState.js';
+    import { mountHUD } from './js/hud.js';
+    import { getDigit } from './js/codeGen.js';
+
+    mountHUD({ currentRoom: 'mapa' });
+
+    window.addEventListener('load', () => {
+      const s = GameState.load();
+      let completedCount = 0;
+
+      // Update room cards
+      ['room1', 'room2', 'room3', 'room4', 'room5', 'room6', 'room7', 'room8', 'room9', 'room10'].forEach((r, i) => {
+        if (s.rooms[r]) {
+          const card = document.getElementById('card-' + r);
+          card.classList.add('completed');
+          card.setAttribute('data-digit', getDigit(i));
+          card.href = 'javascript:void(0)'; // Disable link if completed
+          completedCount++;
+        }
+      });
+
+      // Show chest if all 7 done
+      if (completedCount >= 10) {
+        document.getElementById('chestAccess').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

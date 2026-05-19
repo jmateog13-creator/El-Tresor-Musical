@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Victòria! · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+    }
+    .victory-container {
+      max-width: 800px;
+      margin: 50px auto;
+      text-align: center;
+      animation: fadeIn 2s ease-in;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    .gold-title {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 4rem;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+      margin-bottom: 10px;
+    }
+    .stats-card {
+      background: rgba(26, 15, 8, 0.8);
+      border: 2px solid var(--gold-d);
+      border-radius: 12px;
+      padding: 30px;
+      margin: 40px auto;
+      text-align: left;
+      font-family: 'IM Fell English', serif;
+      font-size: 1.4rem;
+      max-width: 500px;
+    }
+    .stats-card p {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #4a382c;
+      padding: 10px 0;
+      margin: 0;
+    }
+    .stats-card p:last-child {
+      border-bottom: none;
+    }
+    .stat-val {
+      color: var(--gold);
+      font-family: 'Bangers', sans-serif;
+      font-size: 1.6rem;
+    }
+    .stars {
+      color: var(--gold);
+      font-size: 3rem;
+      text-shadow: 0 0 10px var(--gold);
+      margin: 20px 0;
+    }
+    .btn-row {
+      margin-top: 40px;
+    }
+    .narrator-box {
+      margin-top: 30px;
+      background: transparent;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="victory-container">
+    <h1 class="gold-title" id="victoryTitle">El Tresor és Teu!</h1>
+    <p style="font-style: italic; color: #aaa;">Has escapat de la maledicció del Capità Davy Calavera.</p>
+
+    <div class="stars" id="starsDisplay"></div>
+
+    <div class="stats-card">
+      <p>Temps de fugida: <span class="stat-val" id="timeDisplay">--:--</span></p>
+      <p>Errors comesos: <span class="stat-val" id="errorsDisplay">-</span></p>
+      <p>Pistes utilitzades: <span class="stat-val" id="hintsDisplay">-</span></p>
+    </div>
+
+    <div id="narratorArea" style="min-height: 150px;"></div>
+
+    <div class="btn-row">
+      <a class="btn-pirate big gold" href="diploma.html" target="_blank" style="margin-right: 15px;">📜 Imprimir Diploma</a>
+      <a class="btn-pirate ghost" href="index.html">Tornar al Principi</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState } from './js/gameState.js';
+    import { Audio } from './js/audio.js';
+    import { showNarrative, NARRATIVES } from './js/narrator.js';
+
+    window.addEventListener('load', () => {
+      Audio.victory();
+      
+      const stats = GameState.getStats();
+      const rating = GameState.computeRating();
+      const state = GameState.load();
+      
+      const pName = state.playerName || 'Capità';
+      document.getElementById('victoryTitle').textContent = `El Tresor és Teu, ${pName}!`;
+      
+      document.getElementById('timeDisplay').textContent = GameState.formatTime(stats.timeUsedSec);
+      document.getElementById('errorsDisplay').textContent = stats.errors;
+      document.getElementById('hintsDisplay').textContent = stats.hintsUsed;
+      
+      let starsHtml = '';
+      for(let i=0; i<3; i++) {
+        starsHtml += i < rating ? '★' : '☆';
+      }
+      document.getElementById('starsDisplay').innerHTML = starsHtml;
+
+      // Narrativa final
+      setTimeout(() => {
+        showNarrative(NARRATIVES.victory);
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

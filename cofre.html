@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Cofre del Tresor · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .chest-room {
+      max-width: 800px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .chest-image {
+      width: 250px;
+      height: 200px;
+      margin: 0 auto 30px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150"><rect x="20" y="60" width="160" height="80" fill="%233D2817" rx="10"/><path d="M20 70 Q100 0 180 70 Z" fill="%234A382C"/><path d="M20 70 Q100 0 180 70" fill="none" stroke="%23D4AF37" stroke-width="6"/><rect x="85" y="60" width="30" height="25" fill="%23D4AF37" rx="4"/><circle cx="100" cy="72" r="4" fill="%231A0F08"/><line x1="100" y1="76" x2="100" y2="82" stroke="%231A0F08" stroke-width="2"/><line x1="20" y1="100" x2="180" y2="100" stroke="%232A201A" stroke-width="4"/><line x1="20" y1="120" x2="180" y2="120" stroke="%232A201A" stroke-width="4"/></svg>') no-repeat center center;
+      background-size: contain;
+      filter: drop-shadow(0 15px 15px rgba(0,0,0,0.8));
+      transition: transform 0.5s;
+    }
+    .chest-image.open {
+      transform: scale(1.1);
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150"><rect x="20" y="60" width="160" height="80" fill="%233D2817" rx="10"/><path d="M20 30 Q100 -40 180 30 Z" fill="%234A382C" transform="rotate(-15 100 150)"/><path d="M20 30 Q100 -40 180 30" fill="none" stroke="%23D4AF37" stroke-width="6" transform="rotate(-15 100 150)"/><rect x="30" y="55" width="140" height="80" fill="%23D4AF37"/><circle cx="60" cy="90" r="15" fill="%23FFDF00"/><circle cx="100" cy="110" r="20" fill="%23FFDF00"/><circle cx="140" cy="80" r="18" fill="%23FFDF00"/><circle cx="80" cy="70" r="12" fill="%23FFDF00"/><circle cx="120" cy="65" r="14" fill="%23FFDF00"/><rect x="85" y="60" width="30" height="25" fill="%23D4AF37" rx="4"/><line x1="20" y1="100" x2="180" y2="100" stroke="%232A201A" stroke-width="4"/><line x1="20" y1="120" x2="180" y2="120" stroke="%232A201A" stroke-width="4"/></svg>') no-repeat center center;
+      background-size: contain;
+      filter: drop-shadow(0 0 40px rgba(212, 175, 55, 0.6));
+    }
+    .code-display {
+      margin-bottom: 20px;
+    }
+    .code-cell {
+      width: 40px;
+      height: 50px;
+      font-size: 2rem;
+    }
+    .keypad {
+      max-width: 320px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <h1 class="room-title">🏴‍☠️ El Cofre Final</h1>
+    <p class="room-subtitle">Introdueix els deu dígits secrets per obrir el Tresor Musical del Capità Davy.</p>
+
+    <div class="chest-room">
+      <div class="chest-image" id="chestImg"></div>
+
+      <div class="code-display" id="codeDisplay">
+        <div class="code-cell" data-i="0">_</div>
+        <div class="code-cell" data-i="1">_</div>
+        <div class="code-cell" data-i="2">_</div>
+        <div class="code-cell" data-i="3">_</div>
+        <div class="code-cell" data-i="4">_</div>
+        <div class="code-cell" data-i="5">_</div>
+        <div class="code-cell" data-i="6">_</div>
+        <div class="code-cell" data-i="7">_</div>
+        <div class="code-cell" data-i="8">_</div>
+        <div class="code-cell" data-i="9">_</div>
+      </div>
+      
+      <div class="keypad" id="keypad"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState } from './js/gameState.js';
+    import { mountHUD, flashToast, freezeScreen } from './js/hud.js';
+    import { Audio } from './js/audio.js';
+    import { getTresorCode } from './js/codeGen.js';
+
+    mountHUD({ currentRoom: 'cofre' });
+
+    const correctCode = getTresorCode();
+    let entered = '';
+    let solved = false;
+
+    // Render keypad
+    const keypad = document.getElementById('keypad');
+    [1,2,3,4,5,6,7,8,9,'C',0,'OK'].forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'keypad-key' + (k==='C'?' special':'') + (k==='OK'?' ok':'');
+      btn.textContent = k;
+      btn.addEventListener('click', () => handleKey(k));
+      keypad.appendChild(btn);
+    });
+
+    function handleKey(k) {
+      if (solved) return;
+      Audio.click();
+      if (k === 'C') { entered = ''; renderCode(); return; }
+      if (k === 'OK') { checkCode(); return; }
+      if (entered.length >= 10) return;
+      entered += String(k);
+      renderCode();
+      if (entered.length === 10) setTimeout(checkCode, 400);
+    }
+
+    function renderCode() {
+      const cells = document.querySelectorAll('.code-cell');
+      cells.forEach((c, i) => {
+        c.textContent = entered[i] || '_';
+        c.classList.remove('error');
+        if (entered[i]) c.classList.add('filled');
+      });
+    }
+
+    function checkCode() {
+      if (entered.length < 10) return;
+      if (entered === correctCode) {
+        solved = true;
+        document.getElementById('chestImg').classList.add('open');
+        Audio.chestOpen();
+        GameState.finish(true);
+        
+        setTimeout(() => {
+          location.href = 'victoria.html';
+        }, 3000); // Temps per admirar l'animació i la música
+      } else {
+        Audio.wrong();
+        document.querySelectorAll('.code-cell').forEach(c => c.classList.add('error'));
+        freezeScreen(20); // Penalty més fort al final
+        flashToast('Codi incorrecte! La maledicció s\'activa. Penalització!', 'error');
+        setTimeout(() => { entered = ''; renderCode(); }, 800);
+      }
+    }
+  </script>
+</body>
+</html>

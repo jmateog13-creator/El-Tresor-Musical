@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diploma Pirata · El Tresor Musical</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+  
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'IM Fell English', serif;
+    }
+    .diploma-wrapper {
+      width: 297mm;
+      height: 210mm;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><radialGradient id="g" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="%23fdf6e3"/><stop offset="100%" stop-color="%23e6d5a7"/></radialGradient></defs><rect width="100%" height="100%" fill="url(%23g)"/></svg>');
+      background-size: cover;
+      position: relative;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      border: 15px solid #3d2817;
+      box-sizing: border-box;
+      padding: 50px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .inner-border {
+      border: 3px solid #d4af37;
+      height: 100%;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 40px;
+      position: relative;
+    }
+    .diploma-title {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 6rem;
+      color: #3d2817;
+      margin: 0;
+      text-shadow: 2px 2px 0px rgba(212, 175, 55, 0.5);
+    }
+    .diploma-subtitle {
+      font-size: 1.8rem;
+      color: #5c4033;
+      margin-top: 10px;
+      font-style: italic;
+    }
+    .player-name {
+      font-family: 'Bangers', sans-serif;
+      font-size: 4.5rem;
+      color: #8b0000;
+      margin: 30px 0;
+      border-bottom: 2px dashed #3d2817;
+      display: inline-block;
+      padding: 0 40px;
+    }
+    .diploma-text {
+      font-size: 1.6rem;
+      color: #3d2817;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    .stats-area {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      margin-top: 40px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #5c4033;
+    }
+    .seal {
+      position: absolute;
+      bottom: 20px;
+      right: 40px;
+      width: 120px;
+      height: 120px;
+      background: #8b0000;
+      border-radius: 50%;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 1.5rem;
+      text-align: center;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.5);
+      border: 4px double #d4af37;
+      transform: rotate(-15deg);
+    }
+    .seal-text {
+      line-height: 1.1;
+    }
+    .stars {
+      color: #d4af37;
+      font-size: 3.5rem;
+      text-shadow: 1px 1px 2px #000;
+      margin-top: 10px;
+    }
+    .date-area {
+      position: absolute;
+      bottom: 50px;
+      left: 50px;
+      font-size: 1.2rem;
+      color: #5c4033;
+      text-align: left;
+    }
+    
+    @media print {
+      body {
+        background: none;
+      }
+      .diploma-wrapper {
+        box-shadow: none;
+        border: 15px solid #3d2817 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="diploma-wrapper">
+    <div class="inner-border">
+      <h1 class="diploma-title">Diploma de Capità</h1>
+      <div class="diploma-subtitle">Atesta que s'ha sobreviscut al Galió i descobert el Tresor Musical</div>
+      
+      <div class="player-name" id="nameDisplay">Sense Nom</div>
+      
+      <div class="diploma-text">
+        Pel seu gran domini de les arts del ritme, la teoria i l'oïda musical, s'atorga aquest reconeixement oficial per haver derrotat la maledicció del Capità Davy Calavera obrint el Cofre Final.
+      </div>
+      
+      <div class="stars" id="starsDisplay">★★★</div>
+
+      <div class="stats-area">
+        <div>Temps de fugida: <span id="timeDisplay" style="color:#8b0000;">--:--</span></div>
+        <div>Errors: <span id="errorsDisplay" style="color:#8b0000;">-</span></div>
+      </div>
+
+      <div class="date-area">
+        Data de la troballa:<br>
+        <strong id="dateDisplay">--/--/----</strong>
+      </div>
+
+      <div class="seal">
+        <div class="seal-text">Segell<br>Oficial<br>Pirata</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState } from './js/gameState.js';
+    
+    window.addEventListener('load', () => {
+      const state = GameState.load();
+      if (!state) return;
+      
+      const stats = GameState.getStats();
+      const rating = GameState.computeRating();
+      
+      document.getElementById('nameDisplay').textContent = state.playerName || 'Capità Anònim';
+      document.getElementById('timeDisplay').textContent = GameState.formatTime(stats.timeUsedSec);
+      document.getElementById('errorsDisplay').textContent = stats.errors;
+      
+      const today = new Date();
+      document.getElementById('dateDisplay').textContent = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+      
+      let starsHtml = '';
+      for(let i=0; i<3; i++) {
+        starsHtml += i < rating ? '★' : '☆';
+      }
+      document.getElementById('starsDisplay').innerHTML = starsHtml;
+
+      // Imprimir al cap de mig segon per assegurar que les fonts carreguen
+      setTimeout(() => {
+        window.print();
+      }, 800);
+    });
+  </script>
+</body>
+</html>

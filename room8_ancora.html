@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 8 · L'Àncora · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .anchor-room {
+      max-width: 800px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .dynamics-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 40px;
+    }
+    .dynamic-btn {
+      background: var(--wood);
+      color: var(--paper);
+      border: 3px solid var(--gold-d);
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 3rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dynamic-btn:hover {
+      transform: scale(1.1);
+      border-color: var(--gold);
+    }
+    .dynamic-btn.selected {
+      background: var(--gold-d);
+      color: var(--ink-black);
+      transform: scale(0.9);
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .sequence-display {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 40px;
+      min-height: 80px;
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      border-radius: 12px;
+      border: 2px dashed var(--gold-d);
+    }
+    .seq-item {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 2.5rem;
+      color: var(--gold);
+      background: var(--ink);
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <h1 class="room-title">⚓ L'Àncora</h1>
+    <p class="room-subtitle">Ordena les dinàmiques musicals de més fluix a més fort per hissar l'àncora.</p>
+
+    <div class="anchor-room">
+      <div class="dynamics-pool" id="pool"></div>
+      
+      <div class="sequence-display" id="sequence">
+        <!-- Selected dynamics appear here -->
+      </div>
+      
+      <button class="btn-pirate big" id="resetBtn" style="margin-top:20px; display:none;">Refer ordre</button>
+    </div>
+
+    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
+      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Àncora hissada!</h2>
+      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Tens un nou dígit.</p>
+      <div id="digitContainer"></div>
+      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState, ITEMS } from './js/gameState.js';
+    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { Audio } from './js/audio.js';
+    import { getDigit } from './js/codeGen.js';
+
+    mountHUD({ currentRoom: 'room8' });
+
+    const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'];
+    let selectedSequence = [];
+    let solved = false;
+
+    function initGame() {
+      const pool = document.getElementById('pool');
+      pool.innerHTML = '';
+      selectedSequence = [];
+      document.getElementById('sequence').innerHTML = '';
+      document.getElementById('resetBtn').style.display = 'none';
+
+      // Shuffle for buttons
+      const shuffled = [...DYNAMICS].sort(() => Math.random() - 0.5);
+      
+      shuffled.forEach(dyn => {
+        const btn = document.createElement('button');
+        btn.className = 'dynamic-btn';
+        btn.textContent = dyn;
+        btn.onclick = () => selectDynamic(dyn, btn);
+        pool.appendChild(btn);
+      });
+    }
+
+    function selectDynamic(dyn, btn) {
+      if (solved) return;
+      Audio.click();
+      
+      btn.classList.add('selected');
+      selectedSequence.push(dyn);
+      
+      const seqDiv = document.getElementById('sequence');
+      const item = document.createElement('div');
+      item.className = 'seq-item';
+      item.textContent = dyn;
+      seqDiv.appendChild(item);
+
+      document.getElementById('resetBtn').style.display = 'inline-block';
+
+      if (selectedSequence.length === DYNAMICS.length) {
+        checkSequence();
+      }
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      Audio.click();
+      initGame();
+    });
+
+    function checkSequence() {
+      const correct = DYNAMICS.every((val, index) => val === selectedSequence[index]);
+      
+      if (correct) {
+        solved = true;
+        Audio.unlock();
+        feedbackBurst('ÀNCORA LLIURE!', 'gold');
+        const digit = getDigit(7); // Room 8 -> digit 7 (0-indexed)
+        GameState.completeRoom('room8', digit, ITEMS.ancora);
+        
+        document.getElementById('resetBtn').style.display = 'none';
+        
+        setTimeout(() => {
+          document.getElementById('success').classList.remove('hidden');
+          revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 8 del cofre');
+        }, 700);
+      } else {
+        Audio.wrong();
+        freezeScreen(10);
+        flashToast('Ordre incorrecte! L\'àncora s\'ha encallat. Penalització!', 'error');
+        setTimeout(() => initGame(), 800);
+      }
+    }
+
+    if (!GameState.isCompleted('room8')) {
+      initGame();
+    } else {
+      solved = true;
+      document.getElementById('pool').style.display = 'none';
+      document.getElementById('sequence').style.display = 'none';
+      document.getElementById('success').classList.remove('hidden');
+      revealDigit(document.getElementById('digitContainer'), getDigit(7), 'Dígit 8 del cofre');
+    }
+  </script>
+</body>
+</html>

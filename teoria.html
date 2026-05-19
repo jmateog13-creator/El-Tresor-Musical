@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Llibre de Bord · Teoria Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .theory-book {
+      max-width: 800px;
+      margin: 40px auto;
+    }
+    .theory-section {
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px dashed #4a382c;
+    }
+    .theory-section:last-child {
+      border-bottom: none;
+    }
+    .theory-section h2 {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 2.2rem;
+      color: var(--pirate-red);
+      margin-bottom: 15px;
+    }
+    .theory-section h3 {
+      font-family: 'IM Fell English', serif;
+      font-size: 1.5rem;
+      color: var(--ink-black);
+      margin-bottom: 10px;
+      margin-top: 20px;
+    }
+    .theory-content {
+      font-family: 'IM Fell English', serif;
+      font-size: 1.2rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .fig-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.4);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .fig-icon {
+      width: 40px;
+      height: 40px;
+      color: var(--ink-black);
+    }
+    .fig-icon svg { width: 100%; height: 100%; }
+    .fig-val {
+      font-family: 'Bangers', sans-serif;
+      color: var(--pirate-red);
+      font-size: 1.3rem;
+    }
+    .btn-row {
+      text-align: center;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <div class="parchment parchment-large theory-book">
+      <h1 class="room-title" style="color:var(--ink-black); font-size:3rem; margin-bottom: 10px;">📜 Llibre de Bord</h1>
+      <p style="text-align:center; font-style:italic; color:var(--ink-soft); margin-bottom: 40px;">Apunts musicals del Capità Davy per no perdre el nord.</p>
+
+      <div class="theory-section">
+        <h2>1. El Ritme i les Figures</h2>
+        <div class="theory-content">
+          <p>En el mar de la música, el temps es mesura en <strong>polsacions</strong> o temps. La negra és la nostra mesura base (val 1 temps).</p>
+          <p>El <strong>puntet</strong> a la dreta d'una figura li suma la meitat del seu valor (ex: Blanca=2, Blanca amb puntet=2+1=3).</p>
+          
+          <div class="figures-grid" id="figGrid"></div>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h2>2. Els Instruments de Vent</h2>
+        <div class="theory-content">
+          <p>Els instruments de vent bufen fort, però n'hi ha de dues famílies al galió:</p>
+          <ul>
+            <li><strong>Vent Fusta:</strong> El so es produeix bufant a través d'un forat o canya. Ex: Flauta Travessera, Clarinet, Oboè, Fagot, Saxòfon.</li>
+            <li><strong>Vent Metall:</strong> Es fan vibrar els llavis en un broquet metàl·lic. Ex: Trompeta, Trombó, Trompa, Tuba.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h2>3. Les Notes al Pentagrama</h2>
+        <div class="theory-content">
+          <p>En la <strong>Clau de Sol</strong>, les notes s'ordenen de greu a agut de baix cap a dalt:</p>
+          <ul>
+            <li>Sota la 1a línia (amb línia addicional): <strong>Do</strong></li>
+            <li>Just sota la 1a línia: <strong>Re</strong></li>
+            <li>1a línia: <strong>Mi</strong></li>
+            <li>1r espai: <strong>Fa</strong></li>
+            <li>2a línia: <strong>Sol</strong></li>
+            <li>2n espai: <strong>La</strong></li>
+            <li>3a línia: <strong>Si</strong></li>
+            <li>3r espai: <strong>Do' (agut)</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h2>4. Els Mestres de l'Alquímia</h2>
+        <div class="theory-content">
+          <p>Tres grans capitans de la música han governat els mars:</p>
+          <h3>J.S. Bach</h3>
+          <p>Mestre del <strong>Barroc</strong> i geni del <strong>Contrapunt</strong>. La seva obra més terrorífica: <em><strong>Tocata i Fuga</strong></em>.</p>
+          
+          <h3>W.A. Mozart</h3>
+          <p>L'estrella del <strong>Classicisme</strong>, un <strong>Nen Prodigi</strong> que ho tocava tot. Va escriure <em><strong>La Flauta Màgica</strong></em>.</p>
+          
+          <h3>L.V. Beethoven</h3>
+          <p>Va trencar les regles per iniciar el <strong>Romanticisme</strong>. Tot i la seva tràgica <strong>Sordesa</strong>, va culminar amb la <em><strong>Novena Simfonia</strong></em>.</p>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h2>5. Les Dinàmiques (L'Àncora)</h2>
+        <div class="theory-content">
+          <p>Les dinàmiques ens indiquen la intensitat o el volum amb què s'ha de tocar la música. S'ordenen de més fluix a més fort:</p>
+          <ul>
+            <li><strong>pp</strong> (Pianissimo): Molt fluix.</li>
+            <li><strong>p</strong> (Piano): Fluix.</li>
+            <li><strong>mp</strong> (Mezzopiano): Mig fluix.</li>
+            <li><strong>mf</strong> (Mezzoforte): Mig fort.</li>
+            <li><strong>f</strong> (Forte): Fort.</li>
+            <li><strong>ff</strong> (Fortissimo): Molt fort.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h2>6. Les Alteracions (La Brúixola)</h2>
+        <div class="theory-content">
+          <p>Són símbols que modifiquen l'altura d'una nota:</p>
+          <ul>
+            <li><strong>Sostingut (#):</strong> Puja la nota mig to.</li>
+            <li><strong>Bemoll (b):</strong> Baixa la nota mig to.</li>
+            <li><strong>Becaire (♮):</strong> Anul·la l'efecte del sostingut o del bemoll, tornant la nota al seu estat natural.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="theory-section">
+        <h2>7. La Teoria del Canó</h2>
+        <div class="theory-content">
+          <p>Altres conceptes bàsics essencials per disparar:</p>
+          <ul>
+            <li><strong>Clau de Sol (𝄞):</strong> Fixa la nota Sol a la segona línia. Útil per a instruments aguts i la mà dreta del piano.</li>
+            <li><strong>Clau de Fa:</strong> S'utilitza per a notes i instruments molt greus (com el Trombó o el Violoncel).</li>
+            <li><strong>Pentagrama:</strong> Format per 5 línies i 4 espais.</li>
+            <li><strong>Compassos:</strong> El 4/4 té quatre pulsacions. El 3/4 en té tres, etc.</li>
+            <li><strong>Metrònom:</strong> Aparell utilitzat per mesurar la velocitat exacta o tempo d'una cançó.</li>
+            <li><strong>Tempo (Allegro):</strong> <em>Allegro</em> és una paraula italiana que indica que la música s'ha de tocar ràpida i animada.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-pirate big" onclick="window.history.back()">← Tornar enrere</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FIGURES } from './js/figures.js';
+    
+    // Mostrem només algunes figures representatives
+    const ids = ['redonda', 'blanca_p', 'blanca', 'negra_p', 'negra', 'corchea', 'semicorchea'];
+    const grid = document.getElementById('figGrid');
+    
+    ids.forEach(id => {
+      const f = FIGURES.find(x => x.id === id);
+      if(!f) return;
+      const d = document.createElement('div');
+      d.className = 'fig-item';
+      d.innerHTML = `
+        <div class="fig-icon">${f.icon}</div>
+        <div>
+          <strong>${f.name}</strong><br>
+          <span class="fig-val">Valor: ${f.value}</span>
+        </div>
+      `;
+      grid.appendChild(d);
+    });
+  </script>
+</body>
+</html>

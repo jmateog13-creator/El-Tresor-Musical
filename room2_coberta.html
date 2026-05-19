@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 2 · La Coberta · El Tresor Musical</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Bangers&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .coberta-deck {
+      max-width: 800px;
+      margin: 20px auto;
+    }
+    .classification-area {
+      display: flex;
+      gap: 30px;
+      margin-top: 30px;
+    }
+    .zone {
+      flex: 1;
+      background: rgba(26, 15, 8, 0.6);
+      border: 3px dashed var(--gold-d);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.3s;
+    }
+    .zone.drag-over {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+    }
+    .zone-title {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    }
+    .instruments-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 30px;
+      padding: 20px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      min-height: 80px;
+    }
+    .instrument-item {
+      background: var(--parchment);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: 'IM Fell English', serif;
+      font-weight: bold;
+      font-size: 1.2rem;
+      cursor: grab;
+      border: 2px solid var(--ink-soft);
+      box-shadow: 2px 4px 6px rgba(0,0,0,0.3);
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .instrument-item:active {
+      cursor: grabbing;
+    }
+    .zone .instrument-item {
+      margin-bottom: 10px;
+    }
+    .check-btn-container {
+      text-align: center;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="room-container">
+    <h1 class="room-title">⛵ La Coberta</h1>
+    <p class="room-subtitle">Classifica correctament els instruments de vent per descobrir el segon dígit del cofre.</p>
+
+    <div class="coberta-deck">
+      <div class="classification-area">
+        <div class="zone" id="zone-fusta" data-type="fusta">
+          <div class="zone-title">Vent Fusta</div>
+          <!-- Instruments will be dropped here -->
+        </div>
+        <div class="zone" id="zone-metall" data-type="metall">
+          <div class="zone-title">Vent Metall</div>
+          <!-- Instruments will be dropped here -->
+        </div>
+      </div>
+
+      <div class="instruments-pool" id="pool">
+        <!-- Instruments generated via JS -->
+      </div>
+
+      <div class="check-btn-container">
+        <button class="btn-pirate big" id="checkBtn">Comprovar Classificació</button>
+      </div>
+    </div>
+
+    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
+      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Banda ordenada!</h2>
+      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit la Brúixola.</p>
+      <div id="digitContainer"></div>
+      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GameState, ITEMS } from './js/gameState.js';
+    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { Audio } from './js/audio.js';
+    import { showNarrative, NARRATIVES } from './js/narrator.js';
+    import { getDigit } from './js/codeGen.js';
+
+    mountHUD({ currentRoom: 'room2' });
+
+    const INSTRUMENTS = [
+      { id: 'flauta', name: 'Flauta Travessera', type: 'fusta', emoji: '🪈' },
+      { id: 'clarinet', name: 'Clarinet', type: 'fusta', emoji: '🎵' },
+      { id: 'saxofon', name: 'Saxòfon', type: 'fusta', emoji: '🎷' },
+      { id: 'oboe', name: 'Oboè', type: 'fusta', emoji: '🎵' },
+      { id: 'trompeta', name: 'Trompeta', type: 'metall', emoji: '🎺' },
+      { id: 'trombo', name: 'Trombó', type: 'metall', emoji: '🎵' },
+      { id: 'trompa', name: 'Trompa', type: 'metall', emoji: '📯' },
+      { id: 'tuba', name: 'Tuba', type: 'metall', emoji: '🎵' }
+    ];
+
+    let solved = false;
+
+    // Initialize UI
+    function initDragAndDrop() {
+      const pool = document.getElementById('pool');
+      // Shuffle instruments
+      const shuffled = [...INSTRUMENTS].sort(() => Math.random() - 0.5);
+      
+      shuffled.forEach(inst => {
+        const el = document.createElement('div');
+        el.className = 'instrument-item';
+        el.draggable = true;
+        el.id = 'inst-' + inst.id;
+        el.dataset.type = inst.type;
+        el.innerHTML = `<span>${inst.emoji}</span> <span>${inst.name}</span>`;
+        
+        el.addEventListener('click', () => {
+          if (solved) return;
+          Audio.click();
+          // Move logic: if in pool, move to zone-fusta, then to zone-metall, then back to pool
+          if (el.parentElement === pool) {
+            document.getElementById('zone-fusta').appendChild(el);
+          } else if (el.parentElement.id === 'zone-fusta') {
+            document.getElementById('zone-metall').appendChild(el);
+          } else {
+            pool.appendChild(el);
+          }
+        });
+        
+        pool.appendChild(el);
+      });
+    }
+
+    document.getElementById('checkBtn').addEventListener('click', () => {
+      if (solved) return;
+      
+      const pool = document.getElementById('pool');
+      if (pool.children.length > 0) {
+        flashToast('Encara falten instruments per classificar.', 'error');
+        return;
+      }
+
+      let errors = 0;
+      
+      const fustaItems = document.getElementById('zone-fusta').querySelectorAll('.instrument-item');
+      fustaItems.forEach(el => {
+        if (el.dataset.type !== 'fusta') errors++;
+      });
+      
+      const metallItems = document.getElementById('zone-metall').querySelectorAll('.instrument-item');
+      metallItems.forEach(el => {
+        if (el.dataset.type !== 'metall') errors++;
+      });
+
+      if (errors === 0) {
+        solved = true;
+        Audio.unlock();
+        feedbackBurst('CLASSIFICACIÓ CORRECTA!', 'gold');
+        const digit = getDigit(1);
+        GameState.completeRoom('room2', digit, ITEMS.bruixola);
+        
+        document.getElementById('checkBtn').classList.add('hidden');
+        document.querySelectorAll('.instrument-item').forEach(el => {
+          el.style.pointerEvents = 'none';
+        });
+
+        setTimeout(() => {
+          document.getElementById('success').classList.remove('hidden');
+          revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 2 del cofre');
+          showNarrative(NARRATIVES.room2_out);
+        }, 700);
+      } else {
+        Audio.wrong();
+        freezeScreen(10);
+        flashToast(`Hi ha ${errors} error(s). Penalització!`, 'error');
+      }
+    });
+
+    if (!GameState.isCompleted('room2')) {
+      initDragAndDrop();
+      setTimeout(() => showNarrative(NARRATIVES.room2_in), 400);
+    } else {
+      solved = true;
+      document.getElementById('checkBtn').classList.add('hidden');
+      document.getElementById('success').classList.remove('hidden');
+      revealDigit(document.getElementById('digitContainer'), getDigit(1), 'Dígit 2 del cofre');
+    }
+  </script>
+</body>
+</html>

@@ -101,13 +101,17 @@
     import { showNarrative, NARRATIVES } from './js/narrator.js';
 
     window.addEventListener('load', () => {
+      if (!GameState.hasSession()) {
+        location.href = 'index.html';
+        return;
+      }
       Audio.victory();
-      
+
       const stats = GameState.getStats();
       const rating = GameState.computeRating();
       const state = GameState.load();
-      
-      const pName = state.playerName || 'Capità';
+
+      const pName = state.playerName;
       document.getElementById('victoryTitle').textContent = `El Tresor és Teu, ${pName}!`;
       
       document.getElementById('timeDisplay').textContent = GameState.formatTime(stats.timeUsedSec);

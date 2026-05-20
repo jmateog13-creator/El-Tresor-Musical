@@ -102,7 +102,7 @@
         <path d="M100 10 L100 85 L190 100 L100 115 L100 190 L100 115 L10 100 L100 85 Z" fill="#AA8C2C" />
       </svg>
       
-      <div class="round-indicator">Afinació <span id="roundDisplay">1</span> / 4</div>
+      <div class="round-indicator">Afinació <span id="roundDisplay">1</span> / <span id="totalDisplay">10</span></div>
 
       <button class="play-btn" id="playBtn" title="Escoltar Vent i Corda">▶</button>
 
@@ -122,28 +122,24 @@
       </div>
     </div>
 
-    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
-      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Afinació Perfecta!</h2>
-      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit la Clau del Cofre.</p>
-      <div id="digitContainer"></div>
-      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
-    </div>
   </div>
 
   <script type="module">
     import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
     import { Audio, noteFreq } from './js/audio.js';
     import { showNarrative, NARRATIVES } from './js/narrator.js';
     import { getDigit } from './js/codeGen.js';
 
     mountHUD({ currentRoom: 'room7' });
 
+    const MAX_ROUNDS = 10;
     let currentRound = 1;
-    const MAX_ROUNDS = 15;
     let solved = false;
     let isPlaying = false;
     let correctAnswer = '';
+
+    document.getElementById('totalDisplay').textContent = MAX_ROUNDS;
 
     // Generar intervals basats en notes reals per sonar musical
     const notesPool = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -188,13 +184,13 @@
       btn.classList.add('playing');
       
       const [f1, f2] = window.currentFrequencies;
-      // Vent -> Corda amb més volum
-      Audio.playInterval(f1, f2, 0.6, 0.3, 0.8);
-      
+      // 1a nota: timbre de Vent (triangle), 2a nota: timbre de Corda (sawtooth).
+      Audio.playInterval(f1, f2, 0.7, 0.35, 0.55, 'triangle', 'sawtooth');
+
       setTimeout(() => {
         isPlaying = false;
         btn.classList.remove('playing');
-      }, 1600); // 0.6 + 0.3 + 0.6 + margin
+      }, 1900);
     });
 
     document.querySelectorAll('.choice-btn').forEach(btn => {
@@ -229,14 +225,19 @@
       feedbackBurst('ROSA DELS SONS COMPLETA!', 'gold');
       const digit = getDigit(6);
       GameState.completeRoom('room7', digit, ITEMS.clauCofre);
-      
+
       document.getElementById('playBtn').classList.add('hidden');
       document.getElementById('choices').classList.add('hidden');
-      
+
       setTimeout(() => {
-        document.getElementById('success').classList.remove('hidden');
-        revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 7 del cofre');
-        showNarrative(NARRATIVES.room7_out);
+        showNarrative(NARRATIVES.room7_out, () => {
+          showDigitPopup({
+            digit,
+            label: 'Dígit 7 del cofre',
+            subtitle: 'Has aconseguit la Clau del Cofre.',
+            itemEmoji: ITEMS.clauCofre.emoji
+          });
+        });
       }, 700);
     }
 
@@ -247,8 +248,12 @@
       solved = true;
       document.getElementById('playBtn').classList.add('hidden');
       document.getElementById('choices').classList.add('hidden');
-      document.getElementById('success').classList.remove('hidden');
-      revealDigit(document.getElementById('digitContainer'), getDigit(6), 'Dígit 7 del cofre');
+      setTimeout(() => showDigitPopup({
+        digit: getDigit(6),
+        label: 'Dígit 7 del cofre',
+        subtitle: 'Ja vas afinar Vent i Corda.',
+        itemEmoji: ITEMS.clauCofre.emoji
+      }), 200);
     }
   </script>
 </body>

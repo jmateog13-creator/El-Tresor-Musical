@@ -13,18 +13,18 @@
 
   <style>
     .maki-game {
-      max-width: 800px;
+      max-width: 980px;
       margin: 20px auto;
-      background: rgba(26, 15, 8, 0.7);
+      background: rgba(26, 15, 8, 0.72);
       border: 3px solid var(--gold-d);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 30px;
       position: relative;
       overflow: hidden;
     }
     .conveyor {
       width: 100%;
-      height: 220px;
+      height: 320px;
       background: #2a201a;
       border-top: 4px solid #4a382c;
       border-bottom: 4px solid #4a382c;
@@ -45,53 +45,78 @@
     }
     .chest {
       position: absolute;
-      width: 180px;
-      height: 165px;
-      top: 25px;
-      right: -200px;
-      transition: transform 0.1s linear;
+      width: 240px;
+      height: 220px;
+      top: 60px;
+      right: -260px;
+      transition: transform 0.18s ease;
       z-index: 10;
       background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="30" width="80" height="50" fill="%238b5a2b" rx="5"/><path d="M10 40 Q50 10 90 40 Z" fill="%23a0522d"/><rect x="40" y="35" width="20" height="15" fill="%23d4af37" rx="2"/><circle cx="50" cy="42" r="3" fill="%231a0f08"/></svg>') no-repeat center center;
       background-size: contain;
     }
+    /* Pergamí del pentagrama — més gran i llegible */
     .staff-container {
       position: absolute;
-      top: -80px;
-      left: 10px;
-      width: 160px;
-      height: 100px;
-      background: var(--parchment);
-      border-radius: 8px;
-      padding: 15px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+      top: -130px;
+      left: -20px;
+      width: 280px;
+      height: 170px;
+      background: linear-gradient(135deg, #FAEDC9 0%, #F0DAA5 100%);
+      border: 3px solid var(--paper-edge);
+      border-radius: 10px;
+      padding: 14px 16px 12px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
     }
     .staff {
       position: relative;
       width: 100%;
-      height: 80px; /* 5 lines, 20px each */
-      margin-top: 10px;
+      height: 110px;
+      margin: 0;
     }
     .staff-line {
       position: absolute;
       width: 100%;
-      height: 4px;
+      height: 3px;
       background: var(--ink);
+    }
+    .clef {
+      position: absolute;
+      left: 0;
+      bottom: -8px;
+      width: 36px;
+      height: 130px;
+      color: var(--ink-black);
+      font-family: 'Bravura', 'Times New Roman', serif;
+      font-size: 110px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
     }
     .note-head {
       position: absolute;
-      width: 28px;
-      height: 20px;
+      width: 34px;
+      height: 24px;
       background: var(--ink-black);
       border-radius: 50%;
-      transform: rotate(-15deg);
-      left: 65px;
+      transform: rotate(-18deg);
+      left: 145px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+    }
+    .note-stem {
+      position: absolute;
+      width: 3px;
+      height: 60px;
+      background: var(--ink-black);
+      left: 175px;
     }
     .ledger-line {
       position: absolute;
-      width: 48px;
-      height: 4px;
+      width: 56px;
+      height: 3px;
       background: var(--ink);
-      left: 55px;
+      left: 132px;
     }
     .buttons-row {
       display: flex;
@@ -101,8 +126,9 @@
       margin-top: 20px;
     }
     .note-btn {
-      min-width: 60px;
-      font-size: 1.4rem;
+      min-width: 72px;
+      font-size: 1.5rem;
+      padding: 18px 22px;
     }
     .score-board {
       text-align: center;
@@ -112,7 +138,7 @@
       margin-bottom: 10px;
     }
     .score-board span {
-      color: var(--parchment);
+      color: var(--paper);
     }
   </style>
 </head>
@@ -141,34 +167,30 @@
       </div>
     </div>
 
-    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
-      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Ben vist!</h2>
-      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit la Ploma del Capità.</p>
-      <div id="digitContainer"></div>
-      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
-    </div>
   </div>
 
   <script type="module">
     import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
     import { Audio } from './js/audio.js';
     import { showNarrative, NARRATIVES } from './js/narrator.js';
     import { getDigit } from './js/codeGen.js';
 
     mountHUD({ currentRoom: 'room3' });
 
-    // Note positions from bottom of staff (0 = first line E). Scaled by 2
-    // 5 lines = 0, 20, 40, 60, 80
+    // Pentagrama escalat: 5 línies separades 22px (0, 22, 44, 66, 88).
+    // pos = bottom de la nota dins de .staff. Espais entre línies = 11px.
+    // Línia inferior (bottom: 0) = Mi4. Pugem 11px per cada pas diatònic.
+    const STEP = 11; // mig espai del pentagrama
     const NOTES = [
-      { name: 'Do', pos: -20, ledger: true },
-      { name: 'Re', pos: -10 },
-      { name: 'Mi', pos: 0 },
-      { name: 'Fa', pos: 10 },
-      { name: 'Sol', pos: 20 },
-      { name: 'La', pos: 30 },
-      { name: 'Si', pos: 40 },
-      { name: 'Do\'', pos: 50 }
+      { name: 'Do',   pos: -2 * STEP, ledger: true  }, // Do4 (línia addicional inferior)
+      { name: 'Re',   pos: -1 * STEP                }, // Re4
+      { name: 'Mi',   pos:  0 * STEP                }, // Mi4 (1a línia)
+      { name: 'Fa',   pos:  1 * STEP                },
+      { name: 'Sol',  pos:  2 * STEP                },
+      { name: 'La',   pos:  3 * STEP                },
+      { name: 'Si',   pos:  4 * STEP                },
+      { name: "Do'",  pos:  5 * STEP                }
     ];
 
     const TOTAL_NOTES = 12;
@@ -177,45 +199,53 @@
     let activeChest = null;
     let animationFrame;
     let currentX = 0;
-    const conveyorWidth = 800; // aprox
 
     function createChest() {
       if (solved || activeChest) return;
-      
+
       const note = NOTES[Math.floor(Math.random() * NOTES.length)];
-      
+
       const chest = document.createElement('div');
       chest.className = 'chest';
-      
+
       let html = `<div class="staff-container"><div class="staff">`;
-      // Lines
-      for(let i=0; i<5; i++) {
-        html += `<div class="staff-line" style="bottom: ${i*20}px"></div>`;
+      // 5 línies
+      for (let i = 0; i < 5; i++) {
+        html += `<div class="staff-line" style="bottom: ${i * 22}px"></div>`;
       }
-      // Note
-      html += `<div class="note-head" style="bottom: ${note.pos - 8}px"></div>`;
+      // Clau de Sol (caràcter musical Unicode 𝄞)
+      html += `<div class="clef">𝄞</div>`;
+      // Línia addicional si cal (Do4 i agudes per damunt)
       if (note.ledger) {
         html += `<div class="ledger-line" style="bottom: ${note.pos}px"></div>`;
       }
+      // Cap de nota (centrada sobre pos)
+      html += `<div class="note-head" style="bottom: ${note.pos - 12}px"></div>`;
+      // Pal (stem) — cap amunt si la nota és sota la línia central (Si4), si no avall
+      const stemUp = note.pos < 3 * STEP;
+      const stemBottom = stemUp ? (note.pos - 4) : (note.pos - 60);
+      html += `<div class="note-stem" style="bottom: ${stemBottom}px; left: ${stemUp ? 176 : 147}px;"></div>`;
       html += `</div></div>`;
-      
+
       chest.innerHTML = html;
       chest.dataset.note = note.name;
-      
-      document.getElementById('conveyor').appendChild(chest);
+
+      const conveyor = document.getElementById('conveyor');
+      conveyor.appendChild(chest);
       activeChest = chest;
-      currentX = -130; // start right
+      currentX = -260; // comença fora per la dreta
+
+      const conveyorWidth = conveyor.offsetWidth + 260;
 
       function animate() {
         if (!activeChest) return;
-        currentX += 1.5; // speed
+        currentX += 1.25; // velocitat reduïda (~15%) per llegir el pentagrama
         activeChest.style.right = currentX + 'px';
-        
+
         if (currentX > conveyorWidth) {
-          // Fell off!
           Audio.wrong();
           freezeScreen(10);
-          flashToast('Cofre equivocat! Penalització!', 'error');
+          flashToast('El cofre ha caigut al mar! Penalització!', 'error');
           activeChest.remove();
           activeChest = null;
           setTimeout(createChest, 1000);
@@ -263,16 +293,21 @@
       if (animationFrame) cancelAnimationFrame(animationFrame);
       Audio.unlock();
       feedbackBurst('REPTE SUPERAT!', 'gold');
-      
+
       const digit = getDigit(2);
       GameState.completeRoom('room3', digit, ITEMS.pluma);
-      
+
       document.querySelector('.buttons-row').classList.add('hidden');
 
       setTimeout(() => {
-        document.getElementById('success').classList.remove('hidden');
-        revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 3 del cofre');
-        showNarrative(NARRATIVES.room3_out);
+        showNarrative(NARRATIVES.room3_out, () => {
+          showDigitPopup({
+            digit,
+            label: 'Dígit 3 del cofre',
+            subtitle: 'Has aconseguit la Ploma del Capità.',
+            itemEmoji: ITEMS.pluma.emoji
+          });
+        });
       }, 700);
     }
 
@@ -281,9 +316,13 @@
     } else {
       solved = true;
       document.querySelector('.buttons-row').classList.add('hidden');
-      document.getElementById('success').classList.remove('hidden');
       document.getElementById('scoreDisplay').textContent = TOTAL_NOTES;
-      revealDigit(document.getElementById('digitContainer'), getDigit(2), 'Dígit 3 del cofre');
+      setTimeout(() => showDigitPopup({
+        digit: getDigit(2),
+        label: 'Dígit 3 del cofre',
+        subtitle: 'Ja vas identificar les dotze notes.',
+        itemEmoji: ITEMS.pluma.emoji
+      }), 200);
     }
   </script>
 </body>

@@ -13,73 +13,165 @@
 
   <style>
     .coberta-deck {
-      max-width: 800px;
-      margin: 20px auto;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .mini-round-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .round-pill {
+      display: inline-block;
+      background: linear-gradient(180deg, var(--pirate-red), var(--pirate-red-d));
+      color: #FFF8E0;
+      font-family: 'Bangers', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 1.5px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--ink-black);
+      box-shadow: 0 3px 0 var(--ink-black);
+      margin-bottom: 8px;
+    }
+    .round-title {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 2rem;
+      color: var(--ink-black);
+      text-shadow: 2px 2px 0 var(--gold);
+      margin-bottom: 4px;
+    }
+    .round-instruction {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
     }
     .classification-area {
-      display: flex;
-      gap: 30px;
-      margin-top: 30px;
+      display: grid;
+      gap: 18px;
+      margin-bottom: 20px;
     }
+    .classification-area.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .classification-area.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .zone {
-      flex: 1;
-      background: rgba(26, 15, 8, 0.6);
+      background: rgba(26, 15, 8, 0.65);
       border: 3px dashed var(--gold-d);
-      border-radius: 12px;
-      padding: 20px;
-      min-height: 250px;
+      border-radius: 14px;
+      padding: 18px 14px;
+      min-height: 220px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      transition: all 0.3s;
+      align-items: stretch;
+      transition: all 0.2s;
     }
     .zone.drag-over {
-      background: rgba(212, 175, 55, 0.2);
+      background: rgba(212, 175, 55, 0.22);
       border-color: var(--gold);
+      transform: scale(1.02);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.4);
     }
     .zone-title {
       font-family: 'UnifrakturMaguntia', serif;
-      font-size: 1.8rem;
+      font-size: 1.4rem;
       color: var(--gold);
-      margin-bottom: 15px;
+      margin-bottom: 12px;
+      text-align: center;
       text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    }
+    .zone-drop-target {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+      justify-content: center;
+      min-height: 100px;
     }
     .instruments-pool {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       justify-content: center;
-      margin-top: 30px;
       padding: 20px;
-      background: rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.12);
       border-radius: 12px;
-      min-height: 80px;
+      min-height: 100px;
+      border: 2px dashed rgba(61,40,23,0.3);
+    }
+    .instruments-pool.drag-over {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--gold);
     }
     .instrument-item {
-      background: var(--parchment);
+      background: var(--paper);
       color: var(--ink);
       padding: 10px 16px;
       border-radius: 8px;
       font-family: 'IM Fell English', serif;
       font-weight: bold;
-      font-size: 1.2rem;
+      font-size: 1.05rem;
       cursor: grab;
       border: 2px solid var(--ink-soft);
       box-shadow: 2px 4px 6px rgba(0,0,0,0.3);
       user-select: none;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      touch-action: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .instrument-item:active {
+    .instrument-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 2px 6px 10px rgba(0,0,0,0.4);
+    }
+    .instrument-item.dragging {
+      opacity: 0.4;
       cursor: grabbing;
     }
-    .zone .instrument-item {
-      margin-bottom: 10px;
+    .instrument-item.ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9000;
+      opacity: 0.92;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.55);
+      transform: scale(1.05) rotate(-2deg);
     }
     .check-btn-container {
       text-align: center;
-      margin-top: 30px;
+      margin-top: 18px;
+    }
+    .progress-rounds {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .progress-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Bangers', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.3);
+      border: 2px solid transparent;
+    }
+    .progress-step.active {
+      background: linear-gradient(180deg, var(--gold), var(--gold-d));
+      color: var(--ink-black);
+      border-color: var(--ink-black);
+    }
+    .progress-step.done {
+      background: rgba(60, 199, 110, 0.25);
+      color: var(--ink-black);
+      border-color: rgba(60, 199, 110, 0.6);
+    }
+    @media (max-width: 900px) {
+      .classification-area.cols-3 { grid-template-columns: 1fr; }
+      .classification-area.cols-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -87,93 +179,267 @@
 
   <div class="room-container">
     <h1 class="room-title">⛵ La Coberta</h1>
-    <p class="room-subtitle">Classifica correctament els instruments de vent per descobrir el segon dígit del cofre.</p>
+    <p class="room-subtitle">Classifica els instruments per famílies. Tres rondes per descobrir el dígit.</p>
 
     <div class="coberta-deck">
-      <div class="classification-area">
-        <div class="zone" id="zone-fusta" data-type="fusta">
-          <div class="zone-title">Vent Fusta</div>
-          <!-- Instruments will be dropped here -->
-        </div>
-        <div class="zone" id="zone-metall" data-type="metall">
-          <div class="zone-title">Vent Metall</div>
-          <!-- Instruments will be dropped here -->
-        </div>
+      <div class="progress-rounds" id="progressRounds"></div>
+
+      <div class="mini-round-header">
+        <span class="round-pill" id="roundPill">Ronda 1 / 3</span>
+        <div class="round-title" id="roundTitle">Vent</div>
+        <div class="round-instruction" id="roundInstruction">Arrossega cada instrument a la seva família.</div>
       </div>
 
-      <div class="instruments-pool" id="pool">
-        <!-- Instruments generated via JS -->
-      </div>
+      <div class="classification-area" id="classificationArea"></div>
+
+      <div class="instruments-pool" id="pool"></div>
 
       <div class="check-btn-container">
         <button class="btn-pirate big" id="checkBtn">Comprovar Classificació</button>
       </div>
     </div>
-
-    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
-      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Banda ordenada!</h2>
-      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit la Brúixola.</p>
-      <div id="digitContainer"></div>
-      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
-    </div>
   </div>
 
   <script type="module">
     import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
     import { Audio } from './js/audio.js';
     import { showNarrative, NARRATIVES } from './js/narrator.js';
     import { getDigit } from './js/codeGen.js';
 
     mountHUD({ currentRoom: 'room2' });
 
-    const INSTRUMENTS = [
-      { id: 'flauta', name: 'Flauta Travessera', type: 'fusta', emoji: '🪈' },
-      { id: 'clarinet', name: 'Clarinet', type: 'fusta', emoji: '🎵' },
-      { id: 'saxofon', name: 'Saxòfon', type: 'fusta', emoji: '🎷' },
-      { id: 'oboe', name: 'Oboè', type: 'fusta', emoji: '🎵' },
-      { id: 'trompeta', name: 'Trompeta', type: 'metall', emoji: '🎺' },
-      { id: 'trombo', name: 'Trombó', type: 'metall', emoji: '🎵' },
-      { id: 'trompa', name: 'Trompa', type: 'metall', emoji: '📯' },
-      { id: 'tuba', name: 'Tuba', type: 'metall', emoji: '🎵' }
+    // ─── Definició de les 3 mini-rondes ────────────────────────────────
+    const ROUNDS = [
+      {
+        id: 'vent',
+        title: 'Vent',
+        instruction: 'Vent Fusta o Vent Metall? Arrossega cada instrument al seu lloc.',
+        cols: 'cols-2',
+        zones: [
+          { id: 'fusta',  label: 'Vent Fusta'  },
+          { id: 'metall', label: 'Vent Metall' }
+        ],
+        items: [
+          { id: 'flauta',   name: 'Flauta Travessera', cat: 'fusta',  emoji: '🪈' },
+          { id: 'clarinet', name: 'Clarinet',          cat: 'fusta',  emoji: '🎵' },
+          { id: 'saxofon',  name: 'Saxòfon',           cat: 'fusta',  emoji: '🎷' },
+          { id: 'oboe',     name: 'Oboè',              cat: 'fusta',  emoji: '🎵' },
+          { id: 'trompeta', name: 'Trompeta',          cat: 'metall', emoji: '🎺' },
+          { id: 'trombo',   name: 'Trombó',            cat: 'metall', emoji: '🎵' },
+          { id: 'trompa',   name: 'Trompa',            cat: 'metall', emoji: '📯' },
+          { id: 'tuba',     name: 'Tuba',              cat: 'metall', emoji: '🎵' }
+        ]
+      },
+      {
+        id: 'corda',
+        title: 'Corda',
+        instruction: 'Les cordes es poden fregar, polsar o percutir. Tria bé!',
+        cols: 'cols-3',
+        zones: [
+          { id: 'fregada',   label: 'Corda Fregada'   },
+          { id: 'polsada',   label: 'Corda Polsada'   },
+          { id: 'percutida', label: 'Corda Percutida' }
+        ],
+        items: [
+          { id: 'violi',       name: 'Violí',        cat: 'fregada',   emoji: '🎻' },
+          { id: 'viola',       name: 'Viola',        cat: 'fregada',   emoji: '🎻' },
+          { id: 'violoncel',   name: 'Violoncel',    cat: 'fregada',   emoji: '🎻' },
+          { id: 'contrabaix',  name: 'Contrabaix',   cat: 'fregada',   emoji: '🎻' },
+          { id: 'guitarra',    name: 'Guitarra',     cat: 'polsada',   emoji: '🎸' },
+          { id: 'arpa',        name: 'Arpa',         cat: 'polsada',   emoji: '🎵' },
+          { id: 'llaut',       name: 'Llaüt',        cat: 'polsada',   emoji: '🪕' },
+          { id: 'piano',       name: 'Piano',        cat: 'percutida', emoji: '🎹' },
+          { id: 'clavicembal', name: 'Clavicèmbal',  cat: 'percutida', emoji: '🎹' }
+        ]
+      },
+      {
+        id: 'percussio',
+        title: 'Percussió',
+        instruction: 'Pot fer una nota concreta (determinada) o només un soroll rítmic (indeterminada)?',
+        cols: 'cols-2',
+        zones: [
+          { id: 'determinada',   label: 'Percussió Determinada'   },
+          { id: 'indeterminada', label: 'Percussió Indeterminada' }
+        ],
+        items: [
+          { id: 'xilofon',  name: 'Xilòfon',  cat: 'determinada',   emoji: '🎵' },
+          { id: 'marimba',  name: 'Marimba',  cat: 'determinada',   emoji: '🎵' },
+          { id: 'timbal',   name: 'Timbal',   cat: 'determinada',   emoji: '🥁' },
+          { id: 'vibrafon', name: 'Vibràfon', cat: 'determinada',   emoji: '🎵' },
+          { id: 'caixa',    name: 'Caixa',    cat: 'indeterminada', emoji: '🥁' },
+          { id: 'bombo',    name: 'Bombo',    cat: 'indeterminada', emoji: '🥁' },
+          { id: 'plat',     name: 'Plats',    cat: 'indeterminada', emoji: '🥁' },
+          { id: 'triangle', name: 'Triangle', cat: 'indeterminada', emoji: '🔔' },
+          { id: 'pandereta',name: 'Pandereta',cat: 'indeterminada', emoji: '🪘' }
+        ]
+      }
     ];
 
+    let currentRoundIdx = 0;
     let solved = false;
 
-    // Initialize UI
-    function initDragAndDrop() {
-      const pool = document.getElementById('pool');
-      // Shuffle instruments
-      const shuffled = [...INSTRUMENTS].sort(() => Math.random() - 0.5);
-      
-      shuffled.forEach(inst => {
-        const el = document.createElement('div');
-        el.className = 'instrument-item';
-        el.draggable = true;
-        el.id = 'inst-' + inst.id;
-        el.dataset.type = inst.type;
-        el.innerHTML = `<span>${inst.emoji}</span> <span>${inst.name}</span>`;
-        
-        el.addEventListener('click', () => {
-          if (solved) return;
-          Audio.click();
-          // Move logic: if in pool, move to zone-fusta, then to zone-metall, then back to pool
-          if (el.parentElement === pool) {
-            document.getElementById('zone-fusta').appendChild(el);
-          } else if (el.parentElement.id === 'zone-fusta') {
-            document.getElementById('zone-metall').appendChild(el);
-          } else {
-            pool.appendChild(el);
-          }
-        });
-        
-        pool.appendChild(el);
+    function renderProgress() {
+      const cont = document.getElementById('progressRounds');
+      cont.innerHTML = '';
+      ROUNDS.forEach((r, i) => {
+        const step = document.createElement('div');
+        step.className = 'progress-step';
+        if (i < currentRoundIdx) step.classList.add('done');
+        if (i === currentRoundIdx) step.classList.add('active');
+        step.innerHTML = `${i < currentRoundIdx ? '✓' : (i+1)} · ${r.title}`;
+        cont.appendChild(step);
       });
     }
 
+    function renderRound() {
+      const round = ROUNDS[currentRoundIdx];
+      document.getElementById('roundPill').textContent = `Ronda ${currentRoundIdx + 1} / ${ROUNDS.length}`;
+      document.getElementById('roundTitle').textContent = round.title;
+      document.getElementById('roundInstruction').textContent = round.instruction;
+
+      // Zones
+      const area = document.getElementById('classificationArea');
+      area.className = 'classification-area ' + round.cols;
+      area.innerHTML = '';
+      round.zones.forEach(z => {
+        const zone = document.createElement('div');
+        zone.className = 'zone';
+        zone.dataset.cat = z.id;
+        zone.innerHTML = `
+          <div class="zone-title">${z.label}</div>
+          <div class="zone-drop-target" data-cat="${z.id}"></div>
+        `;
+        area.appendChild(zone);
+      });
+
+      // Pool (barrejat)
+      const pool = document.getElementById('pool');
+      pool.innerHTML = '';
+      const shuffled = [...round.items].sort(() => Math.random() - 0.5);
+      shuffled.forEach(it => pool.appendChild(makeItem(it)));
+
+      enableDragAndDrop();
+      renderProgress();
+    }
+
+    function makeItem(item) {
+      const el = document.createElement('div');
+      el.className = 'instrument-item';
+      el.draggable = true;
+      el.dataset.id = item.id;
+      el.dataset.cat = item.cat;
+      el.innerHTML = `<span>${item.emoji}</span><span>${item.name}</span>`;
+      return el;
+    }
+
+    // ─── Drag & Drop (HTML5 + Pointer fallback per tàctil) ─────────────
+    function enableDragAndDrop() {
+      const dropTargets = [
+        document.getElementById('pool'),
+        ...document.querySelectorAll('.zone-drop-target')
+      ];
+
+      // HTML5 drag (escriptori)
+      document.querySelectorAll('.instrument-item').forEach(item => {
+        item.addEventListener('dragstart', e => {
+          if (solved) { e.preventDefault(); return; }
+          item.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', item.dataset.id);
+        });
+        item.addEventListener('dragend', () => item.classList.remove('dragging'));
+      });
+
+      dropTargets.forEach(zone => {
+        zone.addEventListener('dragover', e => {
+          if (solved) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          zone.classList.add('drag-over');
+          // Para les zones, ressaltar també el contenidor .zone:
+          if (zone.classList.contains('zone-drop-target')) zone.closest('.zone').classList.add('drag-over');
+        });
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('drag-over');
+          if (zone.classList.contains('zone-drop-target')) zone.closest('.zone').classList.remove('drag-over');
+        });
+        zone.addEventListener('drop', e => {
+          if (solved) return;
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          if (zone.classList.contains('zone-drop-target')) zone.closest('.zone').classList.remove('drag-over');
+          const dragging = document.querySelector('.instrument-item.dragging');
+          if (!dragging) return;
+          zone.appendChild(dragging);
+          Audio.click();
+        });
+      });
+
+      // Pointer-based drag (mòbil / tablet)
+      document.querySelectorAll('.instrument-item').forEach(item => {
+        item.addEventListener('pointerdown', e => {
+          if (solved || e.pointerType === 'mouse') return; // El mouse usa HTML5 drag
+          e.preventDefault();
+          startPointerDrag(item, e);
+        });
+      });
+    }
+
+    let pointerDragState = null;
+    function startPointerDrag(item, downEvent) {
+      const rect = item.getBoundingClientRect();
+      const ghost = item.cloneNode(true);
+      ghost.classList.add('ghost');
+      ghost.style.width = rect.width + 'px';
+      document.body.appendChild(ghost);
+
+      item.classList.add('dragging');
+      pointerDragState = { item, ghost, offsetX: downEvent.clientX - rect.left, offsetY: downEvent.clientY - rect.top };
+      moveGhost(downEvent.clientX, downEvent.clientY);
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp, { once: true });
+      window.addEventListener('pointercancel', onPointerUp, { once: true });
+    }
+    function moveGhost(x, y) {
+      if (!pointerDragState) return;
+      pointerDragState.ghost.style.left = (x - pointerDragState.offsetX) + 'px';
+      pointerDragState.ghost.style.top  = (y - pointerDragState.offsetY) + 'px';
+    }
+    function onPointerMove(e) {
+      if (!pointerDragState) return;
+      moveGhost(e.clientX, e.clientY);
+      // Ressaltar drop target sota el cursor
+      pointerDragState.ghost.style.display = 'none';
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      pointerDragState.ghost.style.display = '';
+      document.querySelectorAll('.drag-over').forEach(z => z.classList.remove('drag-over'));
+      const dropTarget = el && (el.closest('.zone-drop-target') || (el.id === 'pool' ? el : el.closest('#pool')));
+      if (dropTarget) {
+        dropTarget.classList.add('drag-over');
+        if (dropTarget.classList.contains('zone-drop-target')) dropTarget.closest('.zone').classList.add('drag-over');
+      }
+    }
+    function onPointerUp(e) {
+      if (!pointerDragState) return;
+      window.removeEventListener('pointermove', onPointerMove);
+      pointerDragState.ghost.style.display = 'none';
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const dropTarget = el && (el.closest('.zone-drop-target') || (el.id === 'pool' ? el : el.closest('#pool')));
+      if (dropTarget) {
+        dropTarget.appendChild(pointerDragState.item);
+        Audio.click();
+      }
+      pointerDragState.ghost.remove();
+      pointerDragState.item.classList.remove('dragging');
+      document.querySelectorAll('.drag-over').forEach(z => z.classList.remove('drag-over'));
+      pointerDragState = null;
+    }
+
+    // ─── Comprovació de la ronda ────────────────────────────────────────
     document.getElementById('checkBtn').addEventListener('click', () => {
       if (solved) return;
-      
       const pool = document.getElementById('pool');
       if (pool.children.length > 0) {
         flashToast('Encara falten instruments per classificar.', 'error');
@@ -181,49 +447,63 @@
       }
 
       let errors = 0;
-      
-      const fustaItems = document.getElementById('zone-fusta').querySelectorAll('.instrument-item');
-      fustaItems.forEach(el => {
-        if (el.dataset.type !== 'fusta') errors++;
-      });
-      
-      const metallItems = document.getElementById('zone-metall').querySelectorAll('.instrument-item');
-      metallItems.forEach(el => {
-        if (el.dataset.type !== 'metall') errors++;
+      document.querySelectorAll('.zone-drop-target').forEach(zone => {
+        const cat = zone.dataset.cat;
+        zone.querySelectorAll('.instrument-item').forEach(el => {
+          if (el.dataset.cat !== cat) errors++;
+        });
       });
 
       if (errors === 0) {
-        solved = true;
-        Audio.unlock();
-        feedbackBurst('CLASSIFICACIÓ CORRECTA!', 'gold');
-        const digit = getDigit(1);
-        GameState.completeRoom('room2', digit, ITEMS.bruixola);
-        
-        document.getElementById('checkBtn').classList.add('hidden');
-        document.querySelectorAll('.instrument-item').forEach(el => {
-          el.style.pointerEvents = 'none';
-        });
-
-        setTimeout(() => {
-          document.getElementById('success').classList.remove('hidden');
-          revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 2 del cofre');
-          showNarrative(NARRATIVES.room2_out);
-        }, 700);
+        Audio.click();
+        feedbackBurst(`RONDA ${currentRoundIdx + 1} OK!`, 'gold');
+        currentRoundIdx++;
+        if (currentRoundIdx >= ROUNDS.length) {
+          winGame();
+        } else {
+          setTimeout(renderRound, 900);
+        }
       } else {
         Audio.wrong();
-        freezeScreen(10);
-        flashToast(`Hi ha ${errors} error(s). Penalització!`, 'error');
+        freezeScreen(8);
+        flashToast(`Hi ha ${errors} error(s) en aquesta ronda. Penalització!`, 'error');
       }
     });
 
+    function winGame() {
+      solved = true;
+      Audio.unlock();
+      feedbackBurst('CLASSIFICACIÓ COMPLETA!', 'gold');
+      const digit = getDigit(1);
+      GameState.completeRoom('room2', digit, ITEMS.bruixola);
+
+      document.getElementById('checkBtn').classList.add('hidden');
+      document.querySelectorAll('.instrument-item').forEach(el => el.style.pointerEvents = 'none');
+
+      setTimeout(() => {
+        showNarrative(NARRATIVES.room2_out, () => {
+          showDigitPopup({
+            digit,
+            label: 'Dígit 2 del cofre',
+            subtitle: 'Has aconseguit la Brúixola.',
+            itemEmoji: ITEMS.bruixola.emoji
+          });
+        });
+      }, 800);
+    }
+
     if (!GameState.isCompleted('room2')) {
-      initDragAndDrop();
+      renderRound();
       setTimeout(() => showNarrative(NARRATIVES.room2_in), 400);
     } else {
       solved = true;
       document.getElementById('checkBtn').classList.add('hidden');
-      document.getElementById('success').classList.remove('hidden');
-      revealDigit(document.getElementById('digitContainer'), getDigit(1), 'Dígit 2 del cofre');
+      setTimeout(() => showDigitPopup({
+        digit: getDigit(1),
+        label: 'Dígit 2 del cofre',
+        subtitle: 'Ja vas classificar la banda.',
+        itemEmoji: ITEMS.bruixola.emoji
+      }), 200);
     }
   </script>
 </body>

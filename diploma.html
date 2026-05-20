@@ -167,13 +167,17 @@
     import { GameState } from './js/gameState.js';
     
     window.addEventListener('load', () => {
+      if (!GameState.hasSession()) {
+        // Sense partida activa no es pot imprimir un diploma sense nom.
+        alert('No hi ha cap partida activa. Torna a la pantalla inicial i posa el teu nom de Capità.');
+        location.href = 'index.html';
+        return;
+      }
       const state = GameState.load();
-      if (!state) return;
-      
       const stats = GameState.getStats();
       const rating = GameState.computeRating();
-      
-      document.getElementById('nameDisplay').textContent = state.playerName || 'Capità Anònim';
+
+      document.getElementById('nameDisplay').textContent = state.playerName;
       document.getElementById('timeDisplay').textContent = GameState.formatTime(stats.timeUsedSec);
       document.getElementById('errorsDisplay').textContent = stats.errors;
       

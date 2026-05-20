@@ -231,6 +231,33 @@ export function revealDigit(container, digit, label = 'Dígit del cofre') {
   Audio.digitReveal();
 }
 
+// ─── Popup "Dígit conseguit!" (modal centrat amb botó Tornar al Mapa) ──
+export function showDigitPopup({ digit, label = 'Dígit del cofre', subtitle = '', itemEmoji = '', onClose = null } = {}) {
+  if (document.querySelector('.digit-popup-overlay')) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'digit-popup-overlay';
+  overlay.innerHTML = `
+    <div class="digit-popup-card">
+      ${itemEmoji ? `<div class="digit-popup-item">${itemEmoji}</div>` : ''}
+      <h2 class="digit-popup-title">Dígit conseguit!</h2>
+      ${subtitle ? `<p class="digit-popup-subtitle">${subtitle}</p>` : ''}
+      <div class="digit-popup-digit-box">
+        <span class="digit-popup-label">${label}</span>
+        <span class="digit-popup-digit">${digit}</span>
+      </div>
+      <button class="btn-pirate gold big digit-popup-btn" id="digit-popup-back">🗺️ Tornar al Mapa</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  Audio.digitReveal();
+  requestAnimationFrame(() => overlay.classList.add('active'));
+  document.getElementById('digit-popup-back').addEventListener('click', () => {
+    Audio.click();
+    if (typeof onClose === 'function') onClose();
+    location.href = 'mapa.html';
+  });
+}
+
 export function freezeScreen(seconds = 10) {
   const overlay = document.createElement('div');
   overlay.style.position = 'fixed';

@@ -85,10 +85,11 @@ class AudioBus {
     this._osc({ type, freq, dur, gain: 0.4 });
   }
 
-  playInterval(freq1, freq2, dur = 0.6, gap = 0.15, vol = 0.4) {
+  playInterval(freq1, freq2, dur = 0.6, gap = 0.15, vol = 0.4, type1 = 'sine', type2 = null) {
     if (!this.ctx) this._init();
-    this._osc({ type: 'sine', freq: freq1, dur, gain: vol });
-    this._osc({ type: 'sine', freq: freq2, dur, gain: vol, when: dur + gap });
+    const t2 = type2 || type1;
+    this._osc({ type: type1, freq: freq1, dur, gain: vol });
+    this._osc({ type: t2,    freq: freq2, dur, gain: vol, when: dur + gap });
   }
 }
 

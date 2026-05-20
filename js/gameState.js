@@ -22,7 +22,8 @@ const DEFAULT_STATE = {
   inventory: [],              // array d'ítems
   errors: 0,
   finished: false,
-  victory: false
+  victory: false,
+  roomLives: {}               // vides persistents per sala (ex: { room10: 3 })
 };
 
 function safeLoad() {
@@ -37,21 +38,31 @@ function safeLoad() {
 function safeSave(s) { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 
 export const GameState = {
-  start(playerName = 'Capità Sense Nom') {
+  start(playerName = '') {
     const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
     s.startedAt = Date.now();
-    s.playerName = playerName;
+    s.playerName = (playerName || '').trim();
     safeSave(s);
     return s;
   },
 
+  // load() retorna l'estat actual SENSE crear-ne un de nou si no existeix.
+  // Si voleu iniciar partida, useu GameState.start(nom).
   load() {
-    return safeLoad() || GameState.start();
+    const s = safeLoad();
+    if (s) return s;
+    // Fallback temporal sense desar — evita crear sessions sense nom.
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
   },
 
+  hasSession() {
+    const s = safeLoad();
+    return !!(s && s.startedAt && s.playerName);
+  },
+
+  // reset() només esborra la sessió. Cal cridar GameState.start(nom) per crear-ne una de nova.
   reset() {
     sessionStorage.removeItem(SESSION_KEY);
-    return GameState.start();
   },
 
   save(s) { safeSave(s); },
@@ -121,6 +132,35 @@ export const GameState = {
   getInventory() {
     const s = GameState.load();
     return s.inventory;
+  },
+
+  // ─── Vides persistents per sala ──────────────────────────────────────
+  // Inicialitza la sala només la primera vegada; després retorna les vides
+  // actuals (no es reseteja en reiniciar el tauler dins de la sala).
+  getRoomLives(roomKey, initial) {
+    const s = GameState.load();
+    if (!s.roomLives) s.roomLives = {};
+    if (s.roomLives[roomKey] == null) {
+      s.roomLives[roomKey] = initial;
+      safeSave(s);
+    }
+    return s.roomLives[roomKey];
+  },
+
+  setRoomLives(roomKey, lives) {
+    const s = GameState.load();
+    if (!s.roomLives) s.roomLives = {};
+    s.roomLives[roomKey] = Math.max(0, lives);
+    safeSave(s);
+    return s.roomLives[roomKey];
+  },
+
+  loseRoomLife(roomKey) {
+    const s = GameState.load();
+    if (!s.roomLives) s.roomLives = {};
+    s.roomLives[roomKey] = Math.max(0, (s.roomLives[roomKey] ?? 0) - 1);
+    safeSave(s);
+    return s.roomLives[roomKey];
   },
 
   // ─── Final ────────────────────────────────────────────────────────────

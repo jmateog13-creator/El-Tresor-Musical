@@ -144,6 +144,10 @@
     mountHUD({ currentRoom: 'mapa' });
 
     window.addEventListener('load', () => {
+      if (!GameState.hasSession()) {
+        location.href = 'index.html';
+        return;
+      }
       const s = GameState.load();
       let completedCount = 0;
 

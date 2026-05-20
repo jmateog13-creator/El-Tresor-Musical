@@ -12,32 +12,61 @@
   <link rel="stylesheet" href="css/style.css">
 
   <style>
-    .sums-list {
+    .calabos-door {
+      max-width: 1100px;
+      margin: 20px auto;
+      width: 100%;
+    }
+    .calabos-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .calabos-col-sums { min-width: 0; }
+    .calabos-col-lock {
+      position: sticky;
+      top: 110px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin: 20px 0;
+      align-items: center;
+      gap: 14px;
+    }
+    .calabos-col-title {
+      font-family: 'UnifrakturMaguntia', serif;
+      font-size: 1.6rem;
+      color: var(--ink-black);
+      text-align: center;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0 var(--gold);
+    }
+    .sums-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
     .sum-row {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       justify-content: center;
-      background: rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.45);
       border: 2px dashed var(--ink-soft);
       border-radius: 10px;
-      padding: 14px 22px;
+      padding: 10px 14px;
+      min-height: 64px;
     }
     .sum-row .num-label {
       font-family: 'Bangers', sans-serif;
-      font-size: 1.6rem;
+      font-size: 1.3rem;
       color: var(--pirate-red);
-      min-width: 30px;
+      min-width: 22px;
     }
     .sum-row .puzzle-item {
-      width: 50px; height: 50px;
+      width: 42px; height: 42px;
       display: inline-flex; align-items: center; justify-content: center;
       color: var(--ink);
+      flex-shrink: 0;
     }
     .sum-row .puzzle-item svg { width: 100%; height: 100%; }
     .sum-row .puzzle-item.missing {
@@ -45,17 +74,18 @@
       color: #fff;
       border-radius: 8px;
       font-family: 'Bangers', sans-serif;
-      font-size: 1.6rem;
+      font-size: 1.4rem;
       font-weight: bold;
       animation: missingPulse 1s ease-in-out infinite;
     }
     @keyframes missingPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-    .sum-row .plus-sign { font-family:'Bangers',sans-serif; font-size: 1.4rem; color: var(--ink-soft); }
-    .sum-row .equals { font-family:'Bangers',sans-serif; font-size: 1.4rem; color: var(--gold-d); margin: 0 8px; }
-    .sum-row .target { font-family:'Bangers',sans-serif; font-size: 1.8rem; color: var(--ink-black); background: var(--gold); padding: 4px 12px; border-radius: 8px; }
-    .calabos-door {
-      max-width: 540px;
-      margin: 20px auto;
+    .sum-row .plus-sign { font-family:'Bangers',sans-serif; font-size: 1.2rem; color: var(--ink-soft); }
+    .sum-row .equals { font-family:'Bangers',sans-serif; font-size: 1.2rem; color: var(--gold-d); margin: 0 4px; }
+    .sum-row .target { font-family:'Bangers',sans-serif; font-size: 1.6rem; color: var(--ink-black); background: var(--gold); padding: 4px 10px; border-radius: 8px; }
+    @media (max-width: 900px) {
+      .calabos-grid { grid-template-columns: 1fr; }
+      .calabos-col-lock { position: static; }
+      .sums-list { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -65,35 +95,34 @@
     <h1 class="room-title">🔒 El Calabós</h1>
     <p class="room-subtitle">El pany de la cel·la guarda quatre xifres. Resol cada suma per a trobar el dígit que falta.</p>
 
-    <div class="parchment parchment-large calabos-door">
-      <div class="sums-list" id="sumsList"></div>
-
-      <div style="text-align:center; margin-top:18px;">
-        <div class="code-display" id="codeDisplay" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 300px; margin: 0 auto 20px;">
-          <div class="code-cell" data-i="0">_</div>
-          <div class="code-cell" data-i="1">_</div>
-          <div class="code-cell" data-i="2">_</div>
-          <div class="code-cell" data-i="3">_</div>
-          <div class="code-cell" data-i="4">_</div>
-          <div class="code-cell" data-i="5">_</div>
-          <div class="code-cell" data-i="6">_</div>
-          <div class="code-cell" data-i="7">_</div>
+    <div class="calabos-door">
+      <div class="calabos-grid">
+        <div class="calabos-col-sums parchment">
+          <div class="calabos-col-title">🧩 Els 8 reptes</div>
+          <div class="sums-list" id="sumsList"></div>
         </div>
-        <div class="keypad" id="keypad" style="margin: 0 auto 12px; max-width: 250px;"></div>
-      </div>
-    </div>
 
-    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
-      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Pany obert!</h2>
-      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit la Clau de Ferro.</p>
-      <div id="digitContainer"></div>
-      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
+        <div class="calabos-col-lock">
+          <div class="calabos-col-title">🔐 El pany</div>
+          <div class="code-display" id="codeDisplay" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 300px; margin: 0 auto 16px;">
+            <div class="code-cell" data-i="0">_</div>
+            <div class="code-cell" data-i="1">_</div>
+            <div class="code-cell" data-i="2">_</div>
+            <div class="code-cell" data-i="3">_</div>
+            <div class="code-cell" data-i="4">_</div>
+            <div class="code-cell" data-i="5">_</div>
+            <div class="code-cell" data-i="6">_</div>
+            <div class="code-cell" data-i="7">_</div>
+          </div>
+          <div class="keypad" id="keypad" style="margin: 0 auto;"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <script type="module">
     import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
     import { Audio } from './js/audio.js';
     import { showNarrative, NARRATIVES } from './js/narrator.js';
     import { getDigit } from './js/codeGen.js';
@@ -196,9 +225,14 @@
         const digit = getDigit(0);
         GameState.completeRoom('room1', digit, ITEMS.clauFerro);
         setTimeout(() => {
-          document.getElementById('success').classList.remove('hidden');
-          revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 1 del cofre');
-          showNarrative(NARRATIVES.room1_out);
+          showNarrative(NARRATIVES.room1_out, () => {
+            showDigitPopup({
+              digit,
+              label: 'Dígit 1 del cofre',
+              subtitle: 'Has aconseguit la Clau de Ferro.',
+              itemEmoji: ITEMS.clauFerro.emoji
+            });
+          });
         }, 700);
       } else {
         Audio.wrong();
@@ -212,10 +246,14 @@
     if (!GameState.isCompleted('room1')) {
       setTimeout(() => showNarrative(NARRATIVES.room1_in), 400);
     } else {
-      // Si ja s'ha completat, mostrar directament el succès
+      // Si ja s'ha completat, mostrar directament el popup del dígit
       solved = true;
-      document.getElementById('success').classList.remove('hidden');
-      revealDigit(document.getElementById('digitContainer'), getDigit(0), 'Dígit 1 del cofre');
+      setTimeout(() => showDigitPopup({
+        digit: getDigit(0),
+        label: 'Dígit 1 del cofre',
+        subtitle: 'Ja vas obrir aquest pany.',
+        itemEmoji: ITEMS.clauFerro.emoji
+      }), 200);
     }
   </script>
 </body>

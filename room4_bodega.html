@@ -102,17 +102,11 @@
       <!-- Valves generated here -->
     </div>
 
-    <div id="success" class="hidden" style="text-align:center; margin-top:20px; position: relative; z-index: 10;">
-      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Aigua aturada!</h2>
-      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit el Mapa del Tresor.</p>
-      <div id="digitContainer"></div>
-      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
-    </div>
   </div>
 
   <script type="module">
     import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
     import { Audio } from './js/audio.js';
     import { showNarrative, NARRATIVES } from './js/narrator.js';
     import { getDigit } from './js/codeGen.js';
@@ -206,14 +200,19 @@
       Audio.unlock();
       feedbackBurst('BODEGA ASSEGURADA!', 'gold');
       document.getElementById('waterLevel').style.height = '0%';
-      
+
       const digit = getDigit(3);
       GameState.completeRoom('room4', digit, ITEMS.mapa);
-      
+
       setTimeout(() => {
-        document.getElementById('success').classList.remove('hidden');
-        revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 4 del cofre');
-        showNarrative(NARRATIVES.room4_out);
+        showNarrative(NARRATIVES.room4_out, () => {
+          showDigitPopup({
+            digit,
+            label: 'Dígit 4 del cofre',
+            subtitle: 'Has aconseguit el Mapa del Tresor.',
+            itemEmoji: ITEMS.mapa.emoji
+          });
+        });
       }, 700);
     }
 
@@ -225,8 +224,12 @@
       renderValves();
       document.querySelectorAll('.valve').forEach(v => v.classList.add('open'));
       document.getElementById('waterLevel').style.height = '0%';
-      document.getElementById('success').classList.remove('hidden');
-      revealDigit(document.getElementById('digitContainer'), getDigit(3), 'Dígit 4 del cofre');
+      setTimeout(() => showDigitPopup({
+        digit: getDigit(3),
+        label: 'Dígit 4 del cofre',
+        subtitle: 'Ja vas aturar l\'aigua.',
+        itemEmoji: ITEMS.mapa.emoji
+      }), 200);
     }
   </script>
 </body>

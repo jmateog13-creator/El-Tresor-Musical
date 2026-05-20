@@ -86,14 +86,35 @@
       border: 1px solid var(--gold-d);
       box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
       user-select: none;
+      touch-action: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .alch-element:active {
-      cursor: grabbing;
+    .alch-element:hover {
+      transform: translateY(-2px);
+      box-shadow: 2px 6px 10px rgba(0,0,0,0.55);
+    }
+    .alch-element.dragging { opacity: 0.4; cursor: grabbing; }
+    .alch-element.ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9000;
+      opacity: 0.92;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.55);
+      transform: scale(1.05) rotate(-2deg);
     }
     .cauldron-zone .alch-element {
       margin-bottom: 8px;
       background: #4a382c;
       border-color: var(--gold);
+    }
+    .cauldron-zone .pool-drop {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 120px;
     }
     .check-btn-container {
       text-align: center;
@@ -111,12 +132,15 @@
       <div class="cauldrons-container">
         <div class="cauldron-zone" id="cauldron-bach" data-comp="bach">
           <div class="cauldron-title">J.S. Bach</div>
+          <div class="pool-drop" data-comp="bach"></div>
         </div>
         <div class="cauldron-zone" id="cauldron-mozart" data-comp="mozart">
           <div class="cauldron-title">W.A. Mozart</div>
+          <div class="pool-drop" data-comp="mozart"></div>
         </div>
         <div class="cauldron-zone" id="cauldron-beethoven" data-comp="beethoven">
           <div class="cauldron-title">L.V. Beethoven</div>
+          <div class="pool-drop" data-comp="beethoven"></div>
         </div>
       </div>
 
@@ -129,17 +153,11 @@
       </div>
     </div>
 
-    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
-      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Poció Perfecta!</h2>
-      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Has aconseguit el Pergamí d'Or.</p>
-      <div id="digitContainer"></div>
-      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
-    </div>
   </div>
 
   <script type="module">
     import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
     import { Audio } from './js/audio.js';
     import { showNarrative, NARRATIVES } from './js/narrator.js';
     import { getDigit } from './js/codeGen.js';
@@ -147,72 +165,144 @@
     mountHUD({ currentRoom: 'room5' });
 
     const ELEMENTS = [
-      { id: 'e1', text: 'Barroc', comp: 'bach' },
-      { id: 'e2', text: 'Contrapunt', comp: 'bach' },
-      { id: 'e3', text: 'Tocata i Fuga', comp: 'bach' },
-      { id: 'e4', text: 'Classicisme', comp: 'mozart' },
-      { id: 'e5', text: 'Nen Prodigi', comp: 'mozart' },
+      { id: 'e1', text: 'Barroc',           comp: 'bach' },
+      { id: 'e2', text: 'Contrapunt',       comp: 'bach' },
+      { id: 'e3', text: 'Tocata i Fuga',    comp: 'bach' },
+      { id: 'e4', text: 'Classicisme',      comp: 'mozart' },
+      { id: 'e5', text: 'Nen Prodigi',      comp: 'mozart' },
       { id: 'e6', text: 'La Flauta Màgica', comp: 'mozart' },
-      { id: 'e7', text: 'Romanticisme', comp: 'beethoven' },
-      { id: 'e8', text: 'Sordesa', comp: 'beethoven' },
-      { id: 'e9', text: 'Novena Simfonia', comp: 'beethoven' },
+      { id: 'e7', text: 'Romanticisme',     comp: 'beethoven' },
+      { id: 'e8', text: 'Sordesa',          comp: 'beethoven' },
+      { id: 'e9', text: 'Novena Simfonia',  comp: 'beethoven' }
     ];
 
     let solved = false;
+    const pool = document.getElementById('pool');
 
-    function initDragAndDrop() {
-      const pool = document.getElementById('pool');
+    function init() {
       const shuffled = [...ELEMENTS].sort(() => Math.random() - 0.5);
-      
-      shuffled.forEach(elData => {
-        const el = document.createElement('div');
-        el.className = 'alch-element';
-        el.draggable = true;
-        el.id = elData.id;
-        el.dataset.comp = elData.comp;
-        el.textContent = elData.text;
-        
-        el.addEventListener('click', () => {
-          if (solved) return;
-          Audio.click();
-          // Move logic
-          if (el.parentElement === pool) {
-            // Find first cauldron with < 3 items
-            const cauldrons = ['bach', 'mozart', 'beethoven'].map(c => document.getElementById(`cauldron-${c}`));
-            const available = cauldrons.find(c => c.querySelectorAll('.alch-element').length < 3);
-            if (available) {
-              available.appendChild(el);
-            } else {
-              flashToast('Tots els calders estan plens!', 'error');
-            }
-          } else {
-            pool.appendChild(el);
-          }
+      shuffled.forEach(d => pool.appendChild(makeElement(d)));
+      enableDragAndDrop();
+    }
+
+    function makeElement(data) {
+      const el = document.createElement('div');
+      el.className = 'alch-element';
+      el.draggable = true;
+      el.id = data.id;
+      el.dataset.comp = data.comp;
+      el.textContent = data.text;
+      return el;
+    }
+
+    function enableDragAndDrop() {
+      const dropTargets = [pool, ...document.querySelectorAll('.pool-drop')];
+
+      document.querySelectorAll('.alch-element').forEach(el => {
+        el.addEventListener('dragstart', e => {
+          if (solved) { e.preventDefault(); return; }
+          el.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', el.id);
         });
-        
-        pool.appendChild(el);
+        el.addEventListener('dragend', () => el.classList.remove('dragging'));
+
+        el.addEventListener('pointerdown', e => {
+          if (solved || e.pointerType === 'mouse') return;
+          e.preventDefault();
+          startPointerDrag(el, e);
+        });
       });
 
+      dropTargets.forEach(zone => {
+        zone.addEventListener('dragover', e => {
+          if (solved) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          if (zone.classList.contains('pool-drop')) zone.closest('.cauldron-zone').classList.add('drag-over');
+        });
+        zone.addEventListener('dragleave', () => {
+          if (zone.classList.contains('pool-drop')) zone.closest('.cauldron-zone').classList.remove('drag-over');
+        });
+        zone.addEventListener('drop', e => {
+          if (solved) return;
+          e.preventDefault();
+          if (zone.classList.contains('pool-drop')) zone.closest('.cauldron-zone').classList.remove('drag-over');
+          const dragging = document.querySelector('.alch-element.dragging');
+          if (!dragging) return;
+          // Si el calder ja té 3, no en deixem caure cap més (només per .pool-drop, no el pool general)
+          if (zone.classList.contains('pool-drop') && zone.querySelectorAll('.alch-element').length >= 3) {
+            flashToast('Aquest calder ja té 3 elements!', 'error');
+            return;
+          }
+          zone.appendChild(dragging);
+          Audio.click();
+        });
+      });
+    }
+
+    // ─── Pointer drag (tàctil) ───────────────────────────────────────────
+    let pointerDragState = null;
+    function startPointerDrag(item, downEvent) {
+      const rect = item.getBoundingClientRect();
+      const ghost = item.cloneNode(true);
+      ghost.classList.add('ghost');
+      ghost.style.width = rect.width + 'px';
+      document.body.appendChild(ghost);
+      item.classList.add('dragging');
+      pointerDragState = { item, ghost, offsetX: downEvent.clientX - rect.left, offsetY: downEvent.clientY - rect.top };
+      moveGhost(downEvent.clientX, downEvent.clientY);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp, { once: true });
+      window.addEventListener('pointercancel', onPointerUp, { once: true });
+    }
+    function moveGhost(x, y) {
+      if (!pointerDragState) return;
+      pointerDragState.ghost.style.left = (x - pointerDragState.offsetX) + 'px';
+      pointerDragState.ghost.style.top  = (y - pointerDragState.offsetY) + 'px';
+    }
+    function onPointerMove(e) {
+      if (!pointerDragState) return;
+      moveGhost(e.clientX, e.clientY);
+      pointerDragState.ghost.style.display = 'none';
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      pointerDragState.ghost.style.display = '';
+      document.querySelectorAll('.cauldron-zone.drag-over').forEach(z => z.classList.remove('drag-over'));
+      const target = el && (el.closest('.pool-drop') || (el.id === 'pool' ? el : el.closest('#pool')));
+      if (target && target.classList.contains('pool-drop')) target.closest('.cauldron-zone').classList.add('drag-over');
+    }
+    function onPointerUp(e) {
+      if (!pointerDragState) return;
+      window.removeEventListener('pointermove', onPointerMove);
+      pointerDragState.ghost.style.display = 'none';
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const target = el && (el.closest('.pool-drop') || (el.id === 'pool' ? el : el.closest('#pool')));
+      if (target) {
+        if (target.classList.contains('pool-drop') && target.querySelectorAll('.alch-element').length >= 3) {
+          flashToast('Aquest calder ja té 3 elements!', 'error');
+        } else {
+          target.appendChild(pointerDragState.item);
+          Audio.click();
+        }
+      }
+      pointerDragState.ghost.remove();
+      pointerDragState.item.classList.remove('dragging');
+      document.querySelectorAll('.cauldron-zone.drag-over').forEach(z => z.classList.remove('drag-over'));
+      pointerDragState = null;
     }
 
     document.getElementById('checkBtn').addEventListener('click', () => {
       if (solved) return;
-      
-      const pool = document.getElementById('pool');
       if (pool.children.length > 0) {
         flashToast('Has d\'utilitzar tots els elements.', 'error');
         return;
       }
-
       let errors = 0;
-      
       ['bach', 'mozart', 'beethoven'].forEach(comp => {
-        const zone = document.getElementById(`cauldron-${comp}`);
+        const zone = document.querySelector(`.pool-drop[data-comp="${comp}"]`);
         const items = zone.querySelectorAll('.alch-element');
-        if (items.length !== 3) errors++; // Need exactly 3 per cauldron
-        items.forEach(el => {
-          if (el.dataset.comp !== comp) errors++;
-        });
+        if (items.length !== 3) errors++;
+        items.forEach(el => { if (el.dataset.comp !== comp) errors++; });
       });
 
       if (errors === 0) {
@@ -221,26 +311,28 @@
         feedbackBurst('ALQUÍMIA COMPLETADA!', 'gold');
         const digit = getDigit(4);
         GameState.completeRoom('room5', digit, ITEMS.pergami);
-        
+
         document.getElementById('checkBtn').classList.add('hidden');
         document.querySelectorAll('.alch-element').forEach(el => el.style.pointerEvents = 'none');
-
-        // Visual success on cauldrons
         document.querySelectorAll('.cauldron-zone').forEach(z => {
           z.style.borderColor = '#3cb371';
           z.style.boxShadow = '0 0 30px rgba(60, 179, 113, 0.6)';
         });
 
         setTimeout(() => {
-          document.getElementById('success').classList.remove('hidden');
-          revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 5 del cofre');
-          showNarrative(NARRATIVES.room5_out);
-        }, 1000);
+          showNarrative(NARRATIVES.room5_out, () => {
+            showDigitPopup({
+              digit,
+              label: 'Dígit 5 del cofre',
+              subtitle: 'Has aconseguit el Pergamí d\'Or.',
+              itemEmoji: ITEMS.pergami.emoji
+            });
+          });
+        }, 900);
       } else {
         Audio.wrong();
         freezeScreen(10);
         flashToast('La mescla ha explotat! Hi ha errors. Penalització!', 'error');
-        
         document.querySelectorAll('.cauldron-zone').forEach(z => {
           z.style.borderColor = 'var(--pirate-red)';
           setTimeout(() => z.style.borderColor = '', 800);
@@ -249,13 +341,17 @@
     });
 
     if (!GameState.isCompleted('room5')) {
-      initDragAndDrop();
+      init();
       setTimeout(() => showNarrative(NARRATIVES.room5_in), 400);
     } else {
       solved = true;
       document.getElementById('checkBtn').classList.add('hidden');
-      document.getElementById('success').classList.remove('hidden');
-      revealDigit(document.getElementById('digitContainer'), getDigit(4), 'Dígit 5 del cofre');
+      setTimeout(() => showDigitPopup({
+        digit: getDigit(4),
+        label: 'Dígit 5 del cofre',
+        subtitle: 'Ja vas dominar els tres mestres.',
+        itemEmoji: ITEMS.pergami.emoji
+      }), 200);
     }
   </script>
 </body>

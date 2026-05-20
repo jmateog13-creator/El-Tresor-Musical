@@ -76,6 +76,33 @@
       font-size: 2rem;
       color: var(--pirate-red);
       margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .lives-hearts {
+      display: inline-flex;
+      gap: 6px;
+      font-size: 1.8rem;
+    }
+    .heart {
+      filter: drop-shadow(0 0 4px rgba(200,16,46,0.6));
+      transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.3s ease;
+    }
+    .heart.lost {
+      opacity: 0.25;
+      filter: grayscale(1);
+      transform: scale(0.85);
+    }
+    .parrot-auto-hint {
+      animation: parrotPing 1s ease-in-out 2;
+      box-shadow: 0 0 0 0 rgba(60, 179, 113, 0.7) !important;
+    }
+    @keyframes parrotPing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(60, 179, 113, 0); }
+      50%      { box-shadow: 0 0 0 24px rgba(60, 179, 113, 0); border-color: #3cb371 !important; }
     }
   </style>
 </head>
@@ -83,26 +110,22 @@
 
   <div class="room-container">
     <h1 class="room-title">🧭 La Brúixola d'Or</h1>
-    <p class="room-subtitle">Troba les parelles per calibrar la brúixola. Símbol musical amb el seu nom. 3 errors i es congela!</p>
+    <p class="room-subtitle">Troba les parelles per calibrar la brúixola. Tens 4 vides. Si te'n queda només una, el lloro et donarà una pista.</p>
 
     <div class="memory-room" id="gameArea">
-      <div class="mistakes-counter">Errors restants: <span id="mistakesLeft">3</span></div>
+      <div class="mistakes-counter">
+        <span>Vides:</span>
+        <span class="lives-hearts" id="livesHearts"></span>
+      </div>
       <div class="memory-grid" id="grid">
         <!-- Cards generated via JS -->
       </div>
-    </div>
-
-    <div id="success" class="hidden" style="text-align:center; margin-top:20px;">
-      <h2 style="color:var(--gold); font-family:'UnifrakturMaguntia'; font-size:2.5rem;">Brúixola calibrada!</h2>
-      <p style="font-style:italic; color:var(--ink-soft); margin: 10px 0;">Tens l'últim dígit.</p>
-      <div id="digitContainer"></div>
-      <a class="btn-pirate big gold" href="mapa.html" id="nextBtn" style="margin-top:24px;">Tornar al Mapa →</a>
     </div>
   </div>
 
   <script type="module">
     import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, revealDigit, flashToast, freezeScreen } from './js/hud.js';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
     import { Audio } from './js/audio.js';
     import { getDigit } from './js/codeGen.js';
 
@@ -116,51 +139,60 @@
       { id: 5, symbol: '♩', name: 'Negra' },
       { id: 6, symbol: '♪', name: 'Corxera' }
     ];
+    const INITIAL_LIVES = 4;
 
     let cards = [];
     let flippedCards = [];
     let matchedPairs = 0;
-    let mistakes = 3;
+    let lives = GameState.getRoomLives('room10', INITIAL_LIVES); // persistent
     let lockBoard = false;
     let solved = false;
+    let parrotHintGiven = false;
 
-    function initGame() {
+    function renderHearts() {
+      const cont = document.getElementById('livesHearts');
+      cont.innerHTML = '';
+      for (let i = 0; i < INITIAL_LIVES; i++) {
+        const h = document.createElement('span');
+        h.className = 'heart' + (i >= lives ? ' lost' : '');
+        h.textContent = '❤️';
+        cont.appendChild(h);
+      }
+    }
+
+    function buildBoard() {
       const grid = document.getElementById('grid');
       grid.innerHTML = '';
       flippedCards = [];
       matchedPairs = 0;
-      mistakes = 3;
       lockBoard = false;
-      document.getElementById('mistakesLeft').textContent = mistakes;
 
       cards = [];
       PAIRS.forEach(p => {
         cards.push({ pairId: p.id, content: p.symbol, type: 'symbol' });
-        cards.push({ pairId: p.id, content: p.name, type: 'name' });
+        cards.push({ pairId: p.id, content: p.name,   type: 'name'   });
       });
-
       cards.sort(() => Math.random() - 0.5);
 
       cards.forEach((card, index) => {
         const div = document.createElement('div');
         div.className = 'memory-card' + (card.type === 'name' ? ' text-card' : '');
         div.dataset.index = index;
+        div.dataset.pair = card.pairId;
         div.textContent = card.content;
         div.onclick = () => flipCard(div, card);
         grid.appendChild(div);
       });
+
+      renderHearts();
     }
 
     function flipCard(div, card) {
       if (solved || lockBoard || div.classList.contains('flipped') || div.classList.contains('matched')) return;
-
       Audio.click();
       div.classList.add('flipped');
       flippedCards.push({ div, card });
-
-      if (flippedCards.length === 2) {
-        checkMatch();
-      }
+      if (flippedCards.length === 2) checkMatch();
     }
 
     function checkMatch() {
@@ -174,52 +206,118 @@
         matchedPairs++;
         flippedCards = [];
         lockBoard = false;
-
-        if (matchedPairs === PAIRS.length) {
-          winGame();
-        }
+        if (matchedPairs === PAIRS.length) winGame();
       } else {
-        mistakes--;
-        document.getElementById('mistakesLeft').textContent = mistakes;
-        
-        if (mistakes <= 0) {
-          Audio.wrong();
-          freezeScreen(10);
-          flashToast('Massa errors! La brúixola ha embogit. Penalització!', 'error');
-          setTimeout(() => initGame(), 1000);
+        lives = GameState.loseRoomLife('room10');
+        renderHearts();
+
+        if (lives <= 0) {
+          softReset(c1.div, c2.div);
         } else {
           setTimeout(() => {
-            Audio.click(); // Using click sound for flip back
             c1.div.classList.remove('flipped');
             c2.div.classList.remove('flipped');
             flippedCards = [];
             lockBoard = false;
-          }, 1000);
+            if (lives === 1 && !parrotHintGiven) {
+              parrotHintGiven = true;
+              setTimeout(parrotAutoHint, 600);
+            }
+          }, 900);
         }
       }
+    }
+
+    // ─── Sense vides: torna a començar amb tot tapat però SAME positions ───
+    function softReset(failC1, failC2) {
+      Audio.wrong();
+      flashToast('🦜 Torna a començar! Mateixes posicions, 4 vides noves.', 'gold');
+
+      // Animació d'error breu
+      failC1.style.transition = 'transform 0.3s';
+      failC2.style.transition = 'transform 0.3s';
+      failC1.style.transform = 'translateX(-6px)';
+      failC2.style.transform = 'translateX(6px)';
+
+      setTimeout(() => {
+        failC1.style.transform = '';
+        failC2.style.transform = '';
+
+        // Reset visual de TOTES les cartes (incloent matched) — mateixa posició al grid.
+        document.querySelectorAll('.memory-card').forEach(c => {
+          c.classList.remove('flipped', 'matched');
+        });
+
+        matchedPairs = 0;
+        flippedCards = [];
+        lockBoard = false;
+        parrotHintGiven = false;
+        lives = GameState.setRoomLives('room10', INITIAL_LIVES);
+        renderHearts();
+      }, 800);
+    }
+
+    // ─── Pista del Lloro: revela una parella encara no emparellada ─────
+    function parrotAutoHint() {
+      const cards = Array.from(document.querySelectorAll('.memory-card'))
+        .filter(c => !c.classList.contains('matched'));
+      // Agrupa per pairId
+      const byPair = {};
+      cards.forEach(c => {
+        const pid = c.dataset.pair;
+        if (!byPair[pid]) byPair[pid] = [];
+        byPair[pid].push(c);
+      });
+      const validPairs = Object.values(byPair).filter(pair => pair.length === 2);
+      if (!validPairs.length) return;
+      const chosen = validPairs[Math.floor(Math.random() * validPairs.length)];
+
+      Audio.parrot();
+      flashToast('🦜 El lloro et regala una parella!', 'gold');
+      chosen.forEach(c => c.classList.add('parrot-auto-hint'));
+      setTimeout(() => {
+        chosen.forEach(c => c.classList.add('flipped'));
+      }, 400);
+      setTimeout(() => {
+        Audio.correct();
+        chosen.forEach(c => {
+          c.classList.remove('parrot-auto-hint');
+          c.classList.add('matched');
+        });
+        matchedPairs++;
+        if (matchedPairs === PAIRS.length) winGame();
+      }, 1800);
     }
 
     function winGame() {
       solved = true;
       Audio.unlock();
       feedbackBurst('BRÚIXOLA CALIBRADA!', 'gold');
-      const digit = getDigit(9); // Room 10 -> digit 9 (0-indexed)
+      const digit = getDigit(9);
       GameState.completeRoom('room10', digit, ITEMS.diamant);
-      
+
       setTimeout(() => {
         document.getElementById('gameArea').style.display = 'none';
-        document.getElementById('success').classList.remove('hidden');
-        revealDigit(document.getElementById('digitContainer'), digit, 'Dígit 10 del cofre');
+        showDigitPopup({
+          digit,
+          label: 'Dígit 10 del cofre',
+          subtitle: 'Has calibrat la brúixola amb el Diamant Sonor.',
+          itemEmoji: ITEMS.diamant.emoji
+        });
       }, 700);
     }
 
     if (!GameState.isCompleted('room10')) {
-      initGame();
+      buildBoard();
     } else {
       solved = true;
       document.getElementById('gameArea').style.display = 'none';
-      document.getElementById('success').classList.remove('hidden');
-      revealDigit(document.getElementById('digitContainer'), getDigit(9), 'Dígit 10 del cofre');
+      setTimeout(() => showDigitPopup({
+        digit: getDigit(9),
+        label: 'Dígit 10 del cofre',
+        subtitle: 'Ja vas calibrar la brúixola.',
+        itemEmoji: ITEMS.diamant.emoji
+      }), 200);
     }
   </script>
 </body>

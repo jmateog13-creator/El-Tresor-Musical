@@ -1,6 +1,6 @@
 // narrator.js — Capità Davy Calavera (diàleg type-writer).
 
-import { Audio } from './audio.js';
+import { Audio } from './audio.js?v=3';
 
 const CAPTAIN_SVG = `<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
   <!-- Background glow -->
@@ -41,8 +41,8 @@ export const NARRATIVES = {
   intro: [
     'Yarrrr, mariner! Has trobat el meu galió...',
     'Sóc el Capità Davy Calavera, ànima maleïda d\'aquest vaixell enfonsat fa 300 anys.',
-    'El Tresor Musical encara descansa aquí dins. Però per arribar-hi... hauràs de demostrar que entens el llenguatge del ritme.',
-    'Tens 50 minuts. Set sales. Set dígits. Si fracasses, la teva ànima serà meva. Yarrrr!'
+    'El Tresor Musical encara descansa aquí dins. Però per arribar-hi... hauràs de demostrar que entens el llenguatge de la música.',
+    'Tens 50 minuts. Deu sales. Deu dígits. Si fracasses, la teva ànima serà meva. Yarrrr!'
   ],
   room1_in: [
     'Aquesta era la cel·la dels mariners rebels. La porta té un pany de quatre xifres...',
@@ -88,12 +88,36 @@ export const NARRATIVES = {
     'La pesa d\'argent és per a tu. Una pesa que mai menteix.'
   ],
   room7_in: [
-    'L\'últim repte. La Rosa dels Sons del Timó. Has d\'afinar les cordes que controlen el vaixell.',
+    'La Rosa dels Sons del Timó. Has d\'afinar les cordes que controlen el vaixell.',
     'Escolta el VENT, i decideix: la corda puja, baixa, o ja està igual.'
   ],
   room7_out: [
-    'Has navegat la Rosa amb perfecció! La clau del cofre és teva.',
-    'Tens els set dígits. Ara, al cofre del Tresor Musical!'
+    'Has navegat la Rosa amb perfecció! Has aconseguit la Clau de la Rosa.',
+    'Recorda el dígit! Encara et queden sales per explorar.'
+  ],
+  room8_in: [
+    'La sala de les àncores. Les dinàmiques de la música regulen la força de la nostra empenta.',
+    'Ordena les dinàmiques de més fluix a més fort per hissar l\'àncora!'
+  ],
+  room8_out: [
+    'Molt bé! Has mogut les cadenes i l\'Àncora de Plata és teva.',
+    'Apunta el dígit secret i continuem el camí!'
+  ],
+  room9_in: [
+    'El polvorí de popa. La música també té la seva ciència i la seva pròpia teoria musical.',
+    'Respon correctament les 10 preguntes per disparar el Canó d\'Or.'
+  ],
+  room9_out: [
+    'Quin impacte! Has demostrat que saps de música i has guanyat la Pólvora Fina.',
+    'Ja gairebé ho tenim, apunta aquest dígit!'
+  ],
+  room10_in: [
+    'L\'últim repte abans del gran cofre: La Brúixola d\'Or.',
+    'Troba les parelles de símbols i noms musicals al tauler de memòria per calibrar-la correctament.'
+  ],
+  room10_out: [
+    'Brúixola calibrada! El Diamant Sonor brilla a les teves mans.',
+    'Amb aquest últim dígit, ja tens els 10 codis! Corre cap al cofre final!'
   ],
   victory: [
     'NO! Aquesta no pot ser la fi del Capità Davy!',

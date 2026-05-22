@@ -91,10 +91,11 @@
   </div>
 
   <script type="module">
-    import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
-    import { Audio } from './js/audio.js';
-    import { getDigit } from './js/codeGen.js';
+    import { GameState, ITEMS } from './js/gameState.js?v=3';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js?v=3';
+    import { Audio } from './js/audio.js?v=3';
+    import { getDigit } from './js/codeGen.js?v=3';
+    import { showNarrative, NARRATIVES } from './js/narrator.js?v=3';
 
     mountHUD({ currentRoom: 'room9' });
 
@@ -232,11 +233,13 @@
 
           document.getElementById('gameArea').style.display = 'none';
           setTimeout(() => {
-            showDigitPopup({
-              digit,
-              label: 'Dígit 9 del cofre',
-              subtitle: 'El canó ha encertat. Has guanyat Pólvora Fina.',
-              itemEmoji: ITEMS.polvora.emoji
+            showNarrative(NARRATIVES.room9_out, () => {
+              showDigitPopup({
+                digit,
+                label: 'Dígit 9 del cofre',
+                subtitle: 'El canó ha encertat. Has guanyat Pólvora Fina.',
+                itemEmoji: ITEMS.polvora.emoji
+              });
             });
           }, 700);
         } else {
@@ -260,6 +263,7 @@
 
     if (!GameState.isCompleted('room9')) {
       startSequence();
+      setTimeout(() => showNarrative(NARRATIVES.room9_in), 400);
     } else {
       solved = true;
       document.getElementById('gameArea').style.display = 'none';

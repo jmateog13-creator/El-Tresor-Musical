@@ -1,8 +1,8 @@
 // hud.js — HUD persistent: rellotge + mini-mapa + lloro + inventari.
 // S'inicialitza injectant els elements DOM en qualsevol sala.
 
-import { GameState, ITEMS } from './gameState.js';
-import { Audio } from './audio.js';
+import { GameState, ITEMS } from './gameState.js?v=3';
+import { Audio } from './audio.js?v=3';
 
 let timerInterval = null;
 let onGameOverCallback = null;

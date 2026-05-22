@@ -42,7 +42,7 @@
     }
     .sums-list {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
       gap: 12px;
     }
     .sum-row {
@@ -121,12 +121,12 @@
   </div>
 
   <script type="module">
-    import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
-    import { Audio } from './js/audio.js';
-    import { showNarrative, NARRATIVES } from './js/narrator.js';
-    import { getDigit } from './js/codeGen.js';
-    import { FIGURES, FIG_SVG } from './js/figures.js';
+    import { GameState, ITEMS } from './js/gameState.js?v=3';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js?v=3';
+    import { Audio } from './js/audio.js?v=3';
+    import { showNarrative, NARRATIVES } from './js/narrator.js?v=3';
+    import { getDigit } from './js/codeGen.js?v=3';
+    import { FIGURES, FIG_SVG } from './js/figures.js?v=3';
 
     mountHUD({ currentRoom: 'room1' });
 

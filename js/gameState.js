@@ -202,6 +202,7 @@ export const ITEMS = {
   pergami:     { id: 'pergami',     emoji: '📜', name: 'Pergamí d\'Or',      desc: 'Conté els secrets dels tres mestres compositors.' },
   pesa:        { id: 'pesa',        emoji: '⚖️', name: 'Pesa d\'Argent',     desc: 'Calibrada per equilibrar el ritme universal.' },
   clauCofre:   { id: 'clauCofre',   emoji: '🔑', name: 'Clau del Cofre',     desc: 'L\'última peça. El tresor t\'espera.' },
+  clauRosa:    { id: 'clauRosa',    emoji: '🌹', name: 'Clau de la Rosa',     desc: 'Una clau daurada gravada amb la rosa dels vents.' },
   ancora:      { id: 'ancora',      emoji: '⚓', name: 'L\'Àncora',         desc: 'Pesa molt, però sosté el ritme.' },
   polvora:     { id: 'polvora',     emoji: '🧨', name: 'Pólvora Fina',       desc: 'Per fer explotar els coneixements musicals.' },
   diamant:     { id: 'diamant',     emoji: '💎', name: 'Diamant Sonor',      desc: 'Brilla amb la força d\'un acord major.' }

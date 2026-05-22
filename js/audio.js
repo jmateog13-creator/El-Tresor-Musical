@@ -14,11 +14,11 @@ class AudioBus {
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.5;
+      this.master.gain.value = 0.85;
       this.master.connect(this.ctx.destination);
     } catch (e) {}
   }
-  setMuted(v) { this.muted = !!v; if (this.master) this.master.gain.value = this.muted ? 0 : 0.5; }
+  setMuted(v) { this.muted = !!v; if (this.master) this.master.gain.value = this.muted ? 0 : 0.85; }
   toggleMute() { this.setMuted(!this.muted); return this.muted; }
 
   _osc({ type = 'sine', freq = 440, dur = 0.2, gain = 0.4, freqEnd, when = 0 }) {

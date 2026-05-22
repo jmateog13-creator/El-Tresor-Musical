@@ -94,10 +94,11 @@
   </div>
 
   <script type="module">
-    import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
-    import { Audio } from './js/audio.js';
-    import { getDigit } from './js/codeGen.js';
+    import { GameState, ITEMS } from './js/gameState.js?v=3';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js?v=3';
+    import { Audio } from './js/audio.js?v=3';
+    import { getDigit } from './js/codeGen.js?v=3';
+    import { showNarrative, NARRATIVES } from './js/narrator.js?v=3';
 
     mountHUD({ currentRoom: 'room8' });
 
@@ -162,11 +163,13 @@
         document.getElementById('resetBtn').style.display = 'none';
 
         setTimeout(() => {
-          showDigitPopup({
-            digit,
-            label: 'Dígit 8 del cofre',
-            subtitle: 'Has hissat l\'Àncora.',
-            itemEmoji: ITEMS.ancora.emoji
+          showNarrative(NARRATIVES.room8_out, () => {
+            showDigitPopup({
+              digit,
+              label: 'Dígit 8 del cofre',
+              subtitle: 'Has hissat l\'Àncora.',
+              itemEmoji: ITEMS.ancora.emoji
+            });
           });
         }, 700);
       } else {
@@ -179,6 +182,7 @@
 
     if (!GameState.isCompleted('room8')) {
       initGame();
+      setTimeout(() => showNarrative(NARRATIVES.room8_in), 400);
     } else {
       solved = true;
       document.getElementById('pool').style.display = 'none';

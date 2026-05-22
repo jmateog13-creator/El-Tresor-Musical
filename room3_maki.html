@@ -45,27 +45,27 @@
     }
     .chest {
       position: absolute;
-      width: 240px;
-      height: 220px;
-      top: 60px;
-      right: -260px;
+      width: 280px;
+      height: 190px;
+      top: 65px;
+      right: -300px;
       transition: transform 0.18s ease;
       z-index: 10;
-      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="30" width="80" height="50" fill="%238b5a2b" rx="5"/><path d="M10 40 Q50 10 90 40 Z" fill="%23a0522d"/><rect x="40" y="35" width="20" height="15" fill="%23d4af37" rx="2"/><circle cx="50" cy="42" r="3" fill="%231a0f08"/></svg>') no-repeat center center;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><path d="M20,5 C10,25 10,55 20,75 L80,75 C90,55 90,25 80,5 Z" fill="%238b5a2b" stroke="%233D2817" stroke-width="4" stroke-linejoin="round"/><path d="M35,6 C28,25 28,55 35,74" fill="none" stroke="%233D2817" stroke-width="2"/><path d="M50,5 C50,25 50,55 50,75" fill="none" stroke="%233D2817" stroke-width="2"/><path d="M65,6 C72,25 72,55 65,74" fill="none" stroke="%233D2817" stroke-width="2"/><path d="M14,20 C50,25 50,25 86,20" fill="none" stroke="%233D2817" stroke-width="3"/><path d="M14,60 C50,65 50,65 86,60" fill="none" stroke="%233D2817" stroke-width="3"/></svg>') no-repeat center center;
       background-size: contain;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     /* Pergamí del pentagrama — més gran i llegible */
     .staff-container {
-      position: absolute;
-      top: -130px;
-      left: -20px;
-      width: 280px;
-      height: 170px;
+      width: 220px;
+      height: 130px;
       background: linear-gradient(135deg, #FAEDC9 0%, #F0DAA5 100%);
       border: 3px solid var(--paper-edge);
-      border-radius: 10px;
-      padding: 14px 16px 12px;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.55);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
       display: flex;
       align-items: center;
     }
@@ -84,7 +84,7 @@
     .clef {
       position: absolute;
       left: 0;
-      bottom: -8px;
+      bottom: -30px;
       width: 36px;
       height: 130px;
       color: var(--ink-black);
@@ -101,7 +101,7 @@
       background: var(--ink-black);
       border-radius: 50%;
       transform: rotate(-18deg);
-      left: 145px;
+      left: 115px;
       box-shadow: 0 2px 0 rgba(0,0,0,0.15);
     }
     .note-stem {
@@ -109,14 +109,14 @@
       width: 3px;
       height: 60px;
       background: var(--ink-black);
-      left: 175px;
+      left: 146px;
     }
     .ledger-line {
       position: absolute;
       width: 56px;
       height: 3px;
       background: var(--ink);
-      left: 132px;
+      left: 102px;
     }
     .buttons-row {
       display: flex;
@@ -170,11 +170,11 @@
   </div>
 
   <script type="module">
-    import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
-    import { Audio } from './js/audio.js';
-    import { showNarrative, NARRATIVES } from './js/narrator.js';
-    import { getDigit } from './js/codeGen.js';
+    import { GameState, ITEMS } from './js/gameState.js?v=3';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js?v=3';
+    import { Audio } from './js/audio.js?v=3';
+    import { showNarrative, NARRATIVES } from './js/narrator.js?v=3';
+    import { getDigit } from './js/codeGen.js?v=3';
 
     mountHUD({ currentRoom: 'room3' });
 
@@ -208,23 +208,24 @@
       const chest = document.createElement('div');
       chest.className = 'chest';
 
+      const baseLine = 22;
       let html = `<div class="staff-container"><div class="staff">`;
       // 5 línies
       for (let i = 0; i < 5; i++) {
-        html += `<div class="staff-line" style="bottom: ${i * 22}px"></div>`;
+        html += `<div class="staff-line" style="bottom: ${baseLine + i * 22}px"></div>`;
       }
       // Clau de Sol (caràcter musical Unicode 𝄞)
       html += `<div class="clef">𝄞</div>`;
       // Línia addicional si cal (Do4 i agudes per damunt)
       if (note.ledger) {
-        html += `<div class="ledger-line" style="bottom: ${note.pos}px"></div>`;
+        html += `<div class="ledger-line" style="bottom: ${baseLine + note.pos}px"></div>`;
       }
       // Cap de nota (centrada sobre pos)
-      html += `<div class="note-head" style="bottom: ${note.pos - 12}px"></div>`;
+      html += `<div class="note-head" style="bottom: ${baseLine + note.pos - 12}px"></div>`;
       // Pal (stem) — cap amunt si la nota és sota la línia central (Si4), si no avall
       const stemUp = note.pos < 3 * STEP;
-      const stemBottom = stemUp ? (note.pos - 4) : (note.pos - 60);
-      html += `<div class="note-stem" style="bottom: ${stemBottom}px; left: ${stemUp ? 176 : 147}px;"></div>`;
+      const stemBottom = baseLine + (stemUp ? (note.pos - 4) : (note.pos - 60));
+      html += `<div class="note-stem" style="bottom: ${stemBottom}px; left: ${stemUp ? 146 : 117}px;"></div>`;
       html += `</div></div>`;
 
       chest.innerHTML = html;
@@ -233,9 +234,9 @@
       const conveyor = document.getElementById('conveyor');
       conveyor.appendChild(chest);
       activeChest = chest;
-      currentX = -260; // comença fora per la dreta
+      currentX = -300; // comença fora per la dreta (amplada del barril ajustada a 280px)
 
-      const conveyorWidth = conveyor.offsetWidth + 260;
+      const conveyorWidth = conveyor.offsetWidth + 300;
 
       function animate() {
         if (!activeChest) return;

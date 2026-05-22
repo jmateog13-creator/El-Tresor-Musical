@@ -125,11 +125,11 @@
   </div>
 
   <script type="module">
-    import { GameState, ITEMS } from './js/gameState.js';
-    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js';
-    import { Audio, noteFreq } from './js/audio.js';
-    import { showNarrative, NARRATIVES } from './js/narrator.js';
-    import { getDigit } from './js/codeGen.js';
+    import { GameState, ITEMS } from './js/gameState.js?v=3';
+    import { mountHUD, feedbackBurst, showDigitPopup, flashToast, freezeScreen } from './js/hud.js?v=3';
+    import { Audio, noteFreq } from './js/audio.js?v=3';
+    import { showNarrative, NARRATIVES } from './js/narrator.js?v=3';
+    import { getDigit } from './js/codeGen.js?v=3';
 
     mountHUD({ currentRoom: 'room7' });
 
@@ -185,7 +185,7 @@
       
       const [f1, f2] = window.currentFrequencies;
       // 1a nota: timbre de Vent (triangle), 2a nota: timbre de Corda (sawtooth).
-      Audio.playInterval(f1, f2, 0.7, 0.35, 0.55, 'triangle', 'sawtooth');
+      Audio.playInterval(f1, f2, 0.7, 0.35, 0.95, 'triangle', 'sawtooth');
 
       setTimeout(() => {
         isPlaying = false;
@@ -224,7 +224,7 @@
       Audio.unlock();
       feedbackBurst('ROSA DELS SONS COMPLETA!', 'gold');
       const digit = getDigit(6);
-      GameState.completeRoom('room7', digit, ITEMS.clauCofre);
+      GameState.completeRoom('room7', digit, ITEMS.clauRosa);
 
       document.getElementById('playBtn').classList.add('hidden');
       document.getElementById('choices').classList.add('hidden');
@@ -234,8 +234,8 @@
           showDigitPopup({
             digit,
             label: 'Dígit 7 del cofre',
-            subtitle: 'Has aconseguit la Clau del Cofre.',
-            itemEmoji: ITEMS.clauCofre.emoji
+            subtitle: 'Has aconseguit la Clau de la Rosa.',
+            itemEmoji: ITEMS.clauRosa.emoji
           });
         });
       }, 700);
@@ -252,7 +252,7 @@
         digit: getDigit(6),
         label: 'Dígit 7 del cofre',
         subtitle: 'Ja vas afinar Vent i Corda.',
-        itemEmoji: ITEMS.clauCofre.emoji
+        itemEmoji: ITEMS.clauRosa.emoji
       }), 200);
     }
   </script>
